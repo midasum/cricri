@@ -11,7 +11,10 @@ let make = leaf((~page: Page.t, ~setup: Setup.t, ~language: Language.t) =>
       <p className="gift__broken" role="alert">
         {React.string(language->Language.say(GiftBroken))}
       </p>
-      <GiftBox />
+      <div className="gift__stage">
+        <Scene />
+        <GiftBox />
+      </div>
     </main>
   }
 )

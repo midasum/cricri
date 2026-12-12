@@ -3,6 +3,18 @@ open TiliaReact
 // The page of the person who gives: a closed gift, then the name that comes
 // out of it. The name is in the page only when the gift is open.
 
+external style: dict<string> => JsxDOM.style = "%identity"
+
+/** The letters that one line must hold: the longest word, or half of a long
+ * name, which then takes two lines. The stylesheet makes the name fit. */
+let fits = (name: string) => {
+  let word =
+    name
+    ->String.splitByRegExp(/[\s-]/)
+    ->Array.reduce(4, (most, word) => Math.Int.max(most, word->Option.getOr("")->String.length))
+  style(dict{"--letters": Math.Int.max(word, (name->String.length + 1) / 2)->Int.toString})
+}
+
 @react.component
 let make = leaf((~page: Page.t, ~gift: Link.gift, ~language: Language.t) => {
   let say = (key, values) => React.string(language->Language.say(key, ~values))
@@ -22,9 +34,7 @@ let make = leaf((~page: Page.t, ~gift: Link.gift, ~language: Language.t) => {
       | Some(receiver) =>
         <div className="gift__reveal">
           <p className="gift__for"> {say(GiftFor, [("event", gift.event)])} </p>
-          <p className={receiver->String.length > 9 ? "gift__name gift__name--long" : "gift__name"}>
-            {React.string(receiver)}
-          </p>
+          <p className="gift__name" style={receiver->fits}> {React.string(receiver)} </p>
           <p className="gift__amount">
             <strong>
               {gift.min == gift.max
@@ -37,6 +47,7 @@ let make = leaf((~page: Page.t, ~gift: Link.gift, ~language: Language.t) => {
       }}
     </div>
     <div className="gift__stage">
+      <Scene />
       {page.stage == Closed
         ? <button className="gift__button" onClick={_ => page.opens()}>
             <GiftBox />
