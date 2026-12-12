@@ -1,0 +1,282 @@
+:root {
+  --wine: #7d1530;
+  --red: #a3213f;
+  --rose: #c5304f;
+  --gold: #f2b134;
+  --cream: #fff6ea;
+  --paper: #fffdf9;
+  --ink: #33141c;
+  --soft: #7a5a61;
+  --line: #e2cfc6;
+  --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", Nunito, system-ui, sans-serif;
+  color-scheme: light;
+  font: 400 17px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--red); overflow-x: hidden; }
+h1, p, ul { margin: 0; padding: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* ── Buttons ───────────────────────────────────────────────────────────── */
+
+.pill, .second, .quiet {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 24px;
+  font-family: var(--round);
+  font-weight: 700;
+}
+.pill { background: var(--gold); color: var(--ink); }
+.pill:hover { background: #f8c04f; }
+.pill:disabled { opacity: 0.6; }
+.second { background: transparent; box-shadow: inset 0 0 0 2px var(--line); }
+.second:hover { box-shadow: inset 0 0 0 2px var(--rose); }
+.second--done { background: #e4f1e2; box-shadow: none; color: #235c2c; }
+.quiet { background: transparent; color: var(--cream); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ── The setup page ────────────────────────────────────────────────────── */
+
+.setup {
+  min-height: 100dvh;
+  padding: clamp(16px, 5vw, 56px) max(16px, env(safe-area-inset-left)) 56px;
+}
+
+/* A sheet with a ribbon down its left side, as a parcel. */
+.card {
+  position: relative;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 40px);
+  padding-left: clamp(44px, 10vw, 72px);
+  background: var(--paper);
+  border-radius: 14px;
+  overflow: hidden;
+  display: grid;
+  gap: 18px;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 clamp(14px, 4vw, 28px);
+  width: 14px;
+  background: var(--gold);
+}
+.card h1 {
+  font: 800 clamp(28px, 6vw, 38px)/1.12 var(--round);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.field { display: grid; gap: 5px; min-width: 0; }
+.field span { font-size: 15px; color: var(--soft); overflow-wrap: anywhere; }
+.field input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+}
+.field input:focus { outline: none; border-color: var(--rose); }
+.field input[aria-invalid="true"] { border-color: #c22a1c; }
+.field input[readonly] { background: var(--cream); color: var(--soft); text-overflow: ellipsis; }
+
+.amounts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; }
+.amounts .field span { font-size: clamp(13px, 3.6vw, 15px); }
+.people { display: grid; gap: 12px; }
+/* The × sits in its field: the field keeps its width when the × comes. */
+.person { position: relative; }
+.person input { padding-right: 48px; }
+.remove {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--soft);
+  font-size: 26px;
+  line-height: 1;
+}
+.remove:hover { background: var(--cream); color: var(--rose); }
+
+.refusal { margin-top: -8px; color: #b02315; font-weight: 600; font-size: 15px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin-top: 8px; }
+.actions > :only-child { margin-left: auto; }
+@media (max-width: 480px) {
+  .actions > button { flex: 1 1 100%; }
+}
+
+.links { list-style: none; display: grid; gap: 14px; }
+.links li { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+.links .field span { color: var(--ink); font: 700 17px/1.3 var(--round); }
+.links .second { min-width: 104px; padding: 0 16px; }
+.warning { display: grid; gap: 10px; padding: 18px; border-radius: 12px; background: #fdebc4; }
+.warning .second { box-shadow: inset 0 0 0 2px #cfae67; }
+
+/* ── The gift page ─────────────────────────────────────────────────────── */
+
+.gift {
+  min-height: 100dvh;
+  padding: max(28px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr) auto minmax(104px, auto);
+  justify-items: center;
+  text-align: center;
+  color: var(--cream);
+  background: radial-gradient(90vmax 70vmax at 50% 62%, var(--rose), var(--red) 55%, var(--wine));
+  overflow: hidden;
+}
+.gift__words {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  max-width: 640px;
+  width: 100%;
+  min-height: 250px;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+}
+.gift__hello { font: 800 clamp(34px, 9vw, 58px)/1.08 var(--round); overflow-wrap: anywhere; text-wrap: balance; }
+.gift--open .gift__hello { font-size: clamp(22px, 5vw, 30px); }
+.gift__event { font-size: 20px; overflow-wrap: anywhere; }
+.gift__for { font-size: 19px; overflow-wrap: anywhere; text-wrap: balance; }
+.gift__name {
+  font: 900 clamp(64px, 19vw, 124px)/1.08 var(--round);
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+.gift__name--long { font-size: clamp(38px, 10vw, 76px); }
+.gift__amount { display: grid; gap: 2px; margin-top: 10px; }
+.gift__amount strong { font: 800 24px/1.2 var(--round); }
+
+.gift__stage { position: relative; width: min(300px, 74vw); }
+.gift__button { position: relative; width: 100%; padding: 0; border: 0; background: none; border-radius: 20px; }
+.gift__button .pill {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 22px);
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+}
+.gift__foot { display: grid; align-content: center; justify-items: center; gap: 2px; padding-top: 12px; }
+.gift__broken { align-self: center; max-width: 460px; font: 700 24px/1.35 var(--round); text-wrap: balance; }
+.gift--broken .box { width: min(300px, 74vw); filter: saturate(0.35); }
+
+/* ── The box ───────────────────────────────────────────────────────────── */
+
+.box { display: block; width: 100%; overflow: visible; }
+.box__shadow { fill: #4d0a1c; opacity: 0.35; }
+.box__body rect { fill: #fff1dc; }
+.box__body .box__side { fill: #ecd3b4; }
+.box__lid rect { fill: #fffaf0; }
+.box .box__ribbon { fill: var(--gold); }
+.box .box__knot { fill: #d8931a; }
+.box__bow { fill: none; stroke: var(--gold); stroke-width: 10; stroke-linejoin: round; }
+.box__all, .box__lid, .box__light { transform-box: view-box; }
+.box__all { transform-origin: 120px 208px; }
+.box__lid { transform-origin: 120px 86px; }
+.box__light { transform-origin: 120px 104px; opacity: 0; }
+
+.gift--open .box__lid { opacity: 0; }
+.gift--open .box__light { opacity: 0.55; }
+
+/* 1 second of shaking, then 0.7 second for the lid. Its end opens the gift:
+   the name of the keyframes "lid-flies" is read in GiftBox.res. */
+.gift--opening .box__all { animation: box-shakes 1s linear both; }
+.gift--opening .box__lid { animation: lid-flies 0.7s 1s cubic-bezier(0.2, 0.7, 0.4, 1) both; }
+.gift--opening .box__light { animation: light-comes 0.6s 1s ease-out both; }
+
+@keyframes box-shakes {
+  0%, 100% { transform: none; }
+  12% { transform: rotate(-3deg); }
+  26% { transform: rotate(4deg); }
+  40% { transform: rotate(-6deg); }
+  54% { transform: rotate(7deg); }
+  68% { transform: rotate(-8deg); }
+  82% { transform: rotate(6deg) scale(1.02, 0.96); }
+  92% { transform: scale(1.08, 0.86); }
+}
+@keyframes lid-flies {
+  0% { transform: none; opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(130px, -330px) rotate(150deg); opacity: 0; }
+}
+@keyframes light-comes {
+  0% { transform: scale(0.5, 0); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: none; opacity: 0.55; }
+}
+
+/* ── The confetti ──────────────────────────────────────────────────────── */
+
+.confetti { position: absolute; left: 50%; top: 45%; z-index: 3; pointer-events: none; }
+.confetti__piece {
+  position: absolute;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: piece-flies var(--time) calc(1s + var(--late)) both;
+}
+.confetti__piece--0 { background: var(--gold); }
+.confetti__piece--1 { background: #fff1dc; }
+.confetti__piece--2 { background: #6fc3c9; }
+.confetti__piece--3 { background: #ff8fa3; }
+
+@keyframes piece-flies {
+  0% { transform: none; opacity: 0; animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1); }
+  4% { opacity: 1; }
+  35% {
+    transform: translate(var(--x), var(--up)) rotate(calc(var(--turn) * 0.5));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.7);
+  }
+  80% { opacity: 1; }
+  100% { transform: translate(calc(var(--x) * 1.25), 320px) rotate(var(--turn)); opacity: 0; }
+}
+
+/* The waiting gift, and the name that lands, only when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .gift--closed .box__all { animation: box-waits 3.2s 0.8s ease-in-out infinite; }
+  .gift__button:hover .box__all { animation-duration: 1.4s; }
+  .gift__name { animation: name-lands 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+  .gift__for, .gift__amount { animation: words-come 0.5s 0.35s ease-out both; }
+}
+@keyframes box-waits {
+  0%, 60%, 100% { transform: none; }
+  68% { transform: rotate(-3deg); }
+  76% { transform: rotate(3deg); }
+  84% { transform: rotate(-2deg); }
+  92% { transform: rotate(1deg); }
+}
+@keyframes name-lands {
+  0% { transform: translateY(220px) scale(0.1); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes words-come {
+  0% { transform: translateY(10px); opacity: 0; }
+  100% { transform: none; }
+}
+
+/* A telephone held sideways: the words beside the box. */
+@media (max-height: 520px) and (min-width: 560px) {
+  .gift { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto minmax(84px, auto); column-gap: 20px; }
+  .gift__words { grid-row: 1 / 4; min-height: 0; }
+  .gift__stage, .gift--broken .box { grid-column: 2; grid-row: 2; width: min(220px, 48vh); }
+  .gift__foot { grid-column: 2; grid-row: 3; }
+  .gift__broken { grid-row: 1 / 4; }
+  .gift__name { font-size: min(13vw, 100px); }
+  .gift__name--long { font-size: min(6vw, 52px); }
+}

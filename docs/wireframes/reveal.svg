@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 976 400" width="976" height="400" font-family="system-ui, -apple-system, Helvetica, sans-serif"><rect width="976" height="400" fill="#fafafc"/><rect x="12" y="12" width="220" height="330" rx="14" fill="#fff" stroke="#c9c9d2" stroke-width="2"/>
+<text x="122.0" y="368" font-size="14" fill="#2b2b33" font-weight="600" text-anchor="middle">1. The gift waits</text>
+<text x="122.0" y="387" font-size="11.5" fill="#6f6f7c" font-weight="400" text-anchor="middle">It moves a little, to invite the click</text>
+<path d="M238 177h10m-4 -4l4 4l-4 4" fill="none" stroke="#6f6f7c" stroke-width="2"/>
+<text x="122.0" y="58" font-size="20" fill="#2b2b33" font-weight="700" text-anchor="middle">Yoo-hoo, Léa!</text>
+<text x="122.0" y="82" font-size="13" fill="#6f6f7c" font-weight="400" text-anchor="middle">Christmas 2026</text>
+<rect x="77.0" y="176" width="90" height="66" rx="4" fill="#f3f3f6" stroke="#2b2b33" stroke-width="2"/><rect x="115.0" y="176" width="14" height="66" fill="#d6455d"/>
+<g transform="translate(122.0 158) rotate(0)"><path d="M0 0C-34 -30 -38 4 0 0C34 -30 38 4 0 0" fill="none" stroke="#d6455d" stroke-width="4"/><rect x="-52" y="0" width="104" height="20" rx="4" fill="#f3f3f6" stroke="#2b2b33" stroke-width="2"/><rect x="-7" y="0" width="14" height="20" fill="#d6455d"/></g>
+<rect x="60.0" y="280" width="124" height="34" rx="17" fill="#d6455d"/>
+<text x="122.0" y="302" font-size="13" fill="#fff" font-weight="600" text-anchor="middle">Open the gift</text>
+<rect x="256" y="12" width="220" height="330" rx="14" fill="#fff" stroke="#c9c9d2" stroke-width="2"/>
+<text x="366.0" y="368" font-size="14" fill="#2b2b33" font-weight="600" text-anchor="middle">2. A click: the gift shakes</text>
+<text x="366.0" y="387" font-size="11.5" fill="#6f6f7c" font-weight="400" text-anchor="middle">About 1 second</text>
+<path d="M482 177h10m-4 -4l4 4l-4 4" fill="none" stroke="#6f6f7c" stroke-width="2"/>
+<g transform="rotate(-7 366.0 200)">
+<rect x="321.0" y="176" width="90" height="66" rx="4" fill="#f3f3f6" stroke="#2b2b33" stroke-width="2"/><rect x="359.0" y="176" width="14" height="66" fill="#d6455d"/>
+<g transform="translate(366.0 158) rotate(0)"><path d="M0 0C-34 -30 -38 4 0 0C34 -30 38 4 0 0" fill="none" stroke="#d6455d" stroke-width="4"/><rect x="-52" y="0" width="104" height="20" rx="4" fill="#f3f3f6" stroke="#2b2b33" stroke-width="2"/><rect x="-7" y="0" width="14" height="20" fill="#d6455d"/></g>
+</g>
+<path d="M296.0 178q-8 18 0 36" fill="none" stroke="#6f6f7c" stroke-width="2"/>
+<path d="M284.0 178q-8 18 0 36" fill="none" stroke="#6f6f7c" stroke-width="2"/>
+<path d="M436.0 178q8 18 0 36" fill="none" stroke="#6f6f7c" stroke-width="2"/>
+<path d="M448.0 178q8 18 0 36" fill="none" stroke="#6f6f7c" stroke-width="2"/>
+<rect x="500" y="12" width="220" height="330" rx="14" fill="#fff" stroke="#c9c9d2" stroke-width="2"/>
+<text x="610.0" y="368" font-size="14" fill="#2b2b33" font-weight="600" text-anchor="middle">3. The lid flies off</text>
+<text x="610.0" y="387" font-size="11.5" fill="#6f6f7c" font-weight="400" text-anchor="middle">Light and confetti come out</text>
+<path d="M726 177h10m-4 -4l4 4l-4 4" fill="none" stroke="#6f6f7c" stroke-width="2"/>
+<path d="M570.0 216L526.0 80H694.0L650.0 216Z" fill="#fff0c9"/>
+<rect x="565.0" y="216" width="90" height="66" rx="4" fill="#f3f3f6" stroke="#2b2b33" stroke-width="2"/><rect x="603.0" y="216" width="14" height="66" fill="#d6455d"/>
+<g transform="translate(666.0 96) rotate(32)"><path d="M0 0C-34 -30 -38 4 0 0C34 -30 38 4 0 0" fill="none" stroke="#d6455d" stroke-width="4"/><rect x="-52" y="0" width="104" height="20" rx="4" fill="#f3f3f6" stroke="#2b2b33" stroke-width="2"/><rect x="-7" y="0" width="14" height="20" fill="#d6455d"/></g>
+<rect x="536.0" y="70" width="8" height="5" fill="#d6455d" transform="rotate(0 540.0 72)"/>
+<rect x="558.0" y="106" width="8" height="5" fill="#3d8bd4" transform="rotate(37 562.0 108)"/>
+<rect x="582.0" y="60" width="8" height="5" fill="#e5a823" transform="rotate(74 586.0 62)"/>
+<rect x="598.0" y="130" width="8" height="5" fill="#45a66b" transform="rotate(111 602.0 132)"/>
+<rect x="614.0" y="84" width="8" height="5" fill="#d6455d" transform="rotate(148 618.0 86)"/>
+<rect x="636.0" y="160" width="8" height="5" fill="#3d8bd4" transform="rotate(185 640.0 162)"/>
+<rect x="568.0" y="160" width="8" height="5" fill="#e5a823" transform="rotate(222 572.0 162)"/>
+<rect x="526.0" y="128" width="8" height="5" fill="#45a66b" transform="rotate(259 530.0 130)"/>
+<rect x="690.0" y="160" width="8" height="5" fill="#d6455d" transform="rotate(296 694.0 162)"/>
+<rect x="606.0" y="50" width="8" height="5" fill="#3d8bd4" transform="rotate(333 610.0 52)"/>
+<rect x="546.0" y="40" width="8" height="5" fill="#e5a823" transform="rotate(370 550.0 42)"/>
+<rect x="684.0" y="50" width="8" height="5" fill="#45a66b" transform="rotate(407 688.0 52)"/>
+<rect x="744" y="12" width="220" height="330" rx="14" fill="#fff" stroke="#c9c9d2" stroke-width="2"/>
+<text x="854.0" y="368" font-size="14" fill="#2b2b33" font-weight="600" text-anchor="middle">4. The name lands</text>
+<text x="854.0" y="387" font-size="11.5" fill="#6f6f7c" font-weight="400" text-anchor="middle">The text stays on the screen</text>
+<rect x="758.0" y="30" width="8" height="5" fill="#d6455d" transform="rotate(0 762.0 32)"/>
+<rect x="942.0" y="60" width="8" height="5" fill="#3d8bd4" transform="rotate(37 946.0 62)"/>
+<rect x="758.0" y="150" width="8" height="5" fill="#e5a823" transform="rotate(74 762.0 152)"/>
+<rect x="942.0" y="170" width="8" height="5" fill="#45a66b" transform="rotate(111 946.0 172)"/>
+<rect x="762.0" y="270" width="8" height="5" fill="#d6455d" transform="rotate(148 766.0 272)"/>
+<rect x="938.0" y="290" width="8" height="5" fill="#3d8bd4" transform="rotate(185 942.0 292)"/>
+<text x="854.0" y="58" font-size="16" fill="#2b2b33" font-weight="700" text-anchor="middle">Yoo-hoo, Léa!</text>
+<text x="854.0" y="92" font-size="13" fill="#2b2b33" font-weight="400" text-anchor="middle">For Christmas 2026,</text>
+<text x="854.0" y="111" font-size="13" fill="#2b2b33" font-weight="400" text-anchor="middle">you give a present to</text>
+<text x="854.0" y="163" font-size="40" fill="#d6455d" font-weight="800" text-anchor="middle">Marc</text>
+<rect x="774.0" y="188" width="160" height="50" rx="8" fill="#f3f3f6"/>
+<text x="854.0" y="209" font-size="14" fill="#2b2b33" font-weight="700" text-anchor="middle">20 to 30 francs</text>
+<text x="854.0" y="227" font-size="11.5" fill="#6f6f7c" font-weight="400" text-anchor="middle">No more, no less</text>
+<text x="854.0" y="270" font-size="12" fill="#6f6f7c" font-weight="400" text-anchor="middle">Shh! Keep it secret.</text>
+<text x="854.0" y="308" font-size="12" fill="#2b2b33" font-weight="600" text-anchor="middle">See it again</text></svg>

@@ -1,0 +1,9 @@
+# In-source ReScript output.
+src/**/*.mjs
+lib
+dist
+node_modules
+.DS_Store
+
+# The kanban and the notes of maia stay on this Mac.
+.maia

@@ -1,0 +1,14 @@
+{
+  "name": "cricri",
+  "sources": [
+    { "dir": "src/domain", "subdirs": true },
+    { "dir": "src/service", "subdirs": true },
+    { "dir": "src/view", "subdirs": true },
+    { "dir": "src/design", "type": "dev", "subdirs": true }
+  ],
+  "package-specs": { "module": "esmodule", "in-source": true },
+  "suffix": ".mjs",
+  "jsx": { "version": 4 },
+  "dependencies": ["tilia", "@tilia/react", "@rescript/react"],
+  "dev-dependencies": ["@epure/vitest"]
+}
