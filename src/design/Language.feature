@@ -55,4 +55,9 @@ Feature: Language
       | gift.limit    | No more, no less                    | Ni plus, ni moins                        |
       | gift.secret   | Shh! Keep it secret.                | Chut ! Garde le secret.                  |
       | gift.again    | See it again                        | Revoir                                   |
+      | gift.flat     | See as text                         | Voir en texte                            |
+      | gift.deep     | See in 3D                           | Voir en 3D                               |
+      | gift.own      | Make my own                         | Créer le mien                            |
+      | setup.flat    | Remove background                   | Enlever le fond                          |
+      | setup.deep    | Show background                     | Afficher le fond                         |
       | gift.broken   | Oh no! This gift does not open. Ask the organizer for your link again. | Oh non ! Ce cadeau ne s'ouvre pas. Redemande ton lien à la personne qui organise. |

@@ -7,6 +7,12 @@ Feature: Gift
     Given the address ends with ""
     Then the page is "setup"
 
+  Scenario: The address asks for the text, and the setup page has no 3D background
+    Given the address ends with "", with "?text"
+    Then the page is "setup"
+    And the look is "text"
+    And there is another look
+
   Scenario: The gift waits for a click
     Given the link of "Léa", who gives to "Marc"
     Then the page is "gift"
@@ -21,6 +27,11 @@ Feature: Gift
     When the animation ends
     Then the gift is "open"
     And the page shows "Marc"
+
+  Scenario: A click anywhere on the page opens the gift
+    Given the link of "Léa", who gives to "Marc"
+    When I click anywhere on the page
+    Then the gift is "opening"
 
   Scenario: A second click during the animation does nothing
     Given the link of "Léa", who gives to "Marc"
@@ -40,6 +51,54 @@ Feature: Gift
     And the system asks for less motion
     When I open the gift
     Then the gift is "open"
+    And the look is "text"
+    And there is no other look
+
+  Scenario: The open gift shows the name in 3D, then in text when it is there
+    Given the link of "Léa", who gives to "Marc"
+    When I open the gift
+    And the animation ends
+    Then the look is "3D"
+    And the name in text is not there
+    When the mushrooms are there
+    Then the name in text is there
+
+  Scenario: The address asks for the text, and a link gives the 3D again
+    Given the link of "Léa", who gives to "Marc", with "?text"
+    When I open the gift
+    And the animation ends
+    Then the look is "text"
+    And there is another look
+
+  Scenario: The look stays when I see it again
+    Given the link of "Léa", who gives to "Marc", with "?text"
+    When I open the gift
+    And the animation ends
+    And I see it again
+    Then the look is "text"
+
+  Scenario: A link makes a draw of my own
+    Given the link of "Léa", who gives to "Marc"
+    When I open the gift
+    And the animation ends
+    And the address changes to ""
+    Then the page is "setup"
+
+  Scenario: A browser that cannot draw in 3D shows the text, with no button
+    Given the link of "Léa", who gives to "Marc"
+    And the browser cannot draw the "3D" look
+    When I open the gift
+    And the animation ends
+    Then the look is "text"
+    And there is no other look
+
+  Scenario: The 3D look that fails gives the text
+    Given the link of "Léa", who gives to "Marc"
+    When I open the gift
+    And the animation ends
+    And the "3D" look fails
+    Then the look is "text"
+    And there is no other look
 
   Scenario: A damaged link says so
     Given the address ends with "#x8Kq"

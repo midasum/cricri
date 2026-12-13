@@ -2,9 +2,13 @@ open Tilia
 
 // The address decides the page: the setup, a gift, or a gift that does not
 // open. The name of the person who receives is out of reach until the gift
-// is open.
+// is open. The open gift shows the name in 3D, or as text when the address
+// asks for it ("?text"). A link gives the other look, when the browser can draw
+// in 3D: it loads the page again, with the other address.
 
 type stage = Closed | Opening | Open
+
+type look = Deep | Flat
 
 type view =
   | Reading
@@ -21,6 +25,13 @@ type t = {
   mutable calm: bool,
   /** The hash read last: an older one that opens later is dropped. */
   mutable hash: string,
+  mutable look: look,
+  /** The other look can be asked: the browser can draw in 3D. */
+  mutable deep: bool,
+  /** The 3D look failed: it is not given again. */
+  mutable failed: bool,
+  /** In the 3D look, all the mushrooms of the name are there. */
+  mutable there: bool,
   /** Only when the gift is open. */
   receiver: option<string>,
   reads: string => promise<unit>,
@@ -28,15 +39,23 @@ type t = {
   opens: unit => unit,
   /** The animation is at its end. */
   ends: unit => unit,
+  /** The 3D look cannot draw: the text takes its place. */
+  fails: unit => unit,
+  /** All the mushrooms are there: the name comes as text too. */
+  grows: unit => unit,
 }
 
-let make = (~seal: Seal.t, ~motion: Motion.t): t =>
+let make = (~seal: Seal.t, ~motion: Motion.t, ~depth: Depth.t, ~text=false): t =>
   carve(({derived}) => {
     view: Reading,
     stage: Closed,
     round: 0,
     calm: false,
     hash: "",
+    look: depth.can() && !motion.calm() && !text ? Deep : Flat,
+    deep: depth.can() && !motion.calm(),
+    failed: false,
+    there: false,
     receiver: derived((self: t) =>
       switch (self.view, self.stage) {
       | (Gift(gift), Open) => Some(gift.receiver)
@@ -65,7 +84,13 @@ let make = (~seal: Seal.t, ~motion: Motion.t): t =>
       () =>
         if self.stage != Opening {
           self.round = self.round + 1
+          self.there = false
           self.calm = motion.calm()
+          // Less motion: the text, with no 3D.
+          self.deep = !self.calm && !self.failed && depth.can()
+          if !self.deep {
+            self.look = Flat
+          }
           self.stage = self.calm ? Open : Opening
         }
     ),
@@ -74,5 +99,18 @@ let make = (~seal: Seal.t, ~motion: Motion.t): t =>
         if self.stage == Opening {
           self.stage = Open
         }
+    ),
+    grows: derived((self: t) =>
+      () =>
+        if self.stage == Open {
+          self.there = true
+        }
+    ),
+    fails: derived((self: t) =>
+      () => {
+        self.failed = true
+        self.deep = false
+        self.look = Flat
+      }
     ),
   })

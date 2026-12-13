@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#171520">
+    <title>Croquis: a name in cubes</title>
+    <link rel="stylesheet" href="./name.css">
+  </head>
+  <body>
+    <form>
+      <div class="top">
+        <label><span>name</span><input name="name" autocomplete="off" spellcheck="false"></label>
+        <label><span>what</span><select name="what"><option value="mix">cubes and mushrooms</option><option value="cubes">cubes</option><option value="mushrooms">mushrooms</option></select></label>
+        <label><span>sky</span><select name="sky"><option value="turns">rain, then snow</option><option value="snow">snow</option><option value="rain">rain</option></select></label>
+        <label><span>letters</span><select name="letters"><option value="small">small</option><option value="large">large</option></select></label>
+        <label><span>time</span><select name="pace"><option value="1">× 1</option><option value="5">× 5</option><option value="20">× 20</option></select></label>
+        <div class="buttons"><button>again</button><output name="clock"></output></div>
+      </div>
+      <div class="groups"></div>
+      <div class="buttons end"><button type="button" class="copy">copy values</button><button type="button" class="reset">reset all</button></div>
+    </form>
+    <main>
+      <canvas></canvas>
+      <header>
+        <h1>Yoo-hoo, Léa!</h1>
+        <p>For Christmas 2026, you give a present to</p>
+      </header>
+      <strong class="named"></strong>
+      <footer>
+        <strong>20 to 30 francs</strong>
+        <span>No more, no less</span>
+      </footer>
+      <button type="button" class="toggle" aria-label="Parameters">☰</button>
+    </main>
+    <script type="module" src="./name.js"></script>
+  </body>
+</html>

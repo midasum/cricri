@@ -4,7 +4,7 @@ open TiliaReact
 let make = leaf((~page: Page.t, ~setup: Setup.t, ~language: Language.t) =>
   switch page.view {
   | Reading => React.null
-  | Setup => <SetupView setup language />
+  | Setup => <SetupView setup language deep={page.deep} look={page.look} />
   | Gift(gift) => <GiftView page gift language />
   | Broken =>
     <main className="gift gift--broken">

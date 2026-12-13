@@ -13,7 +13,17 @@ let clipboard: Clipboard.t = {copies: copies}
 let calm: unit => bool = %raw(`() => matchMedia("(prefers-reduced-motion: reduce)").matches`)
 let motion: Motion.t = {calm: calm}
 
-let base: unit => string = %raw(`() => location.href.split("#")[0]`)
+let can: unit => bool = %raw(`() => {
+  if (typeof WebAssembly !== "object") return false
+  try { return !!document.createElement("canvas").getContext("webgl2") } catch { return false }
+}`)
+let depth: Depth.t = {can: can}
+
+/** The address asks for the name as text: "?text". */
+let text: unit => bool = %raw(`() => new URLSearchParams(location.search).has("text")`)
+
+// The links of a draw have no "?text": each person chooses their own look.
+let base: unit => string = %raw(`() => location.origin + location.pathname`)
 let hash: unit => string = %raw(`() => location.hash.slice(1)`)
 let follows: (string => unit) => unit = %raw(`calls =>
   addEventListener("hashchange", () => calls(location.hash.slice(1)))`)

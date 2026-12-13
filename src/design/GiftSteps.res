@@ -13,9 +13,15 @@ let sealed = async (giver, receiver) => {
   links->Array.getUnsafe(0)
 }
 
-let builds = async ({step}, hash) => {
+let builds = async ({step}, ~text=false, hash) => {
   let calm = ref(false)
-  let page = Page.make(~seal, ~motion={calm: () => calm.contents})
+  let deep = ref(true)
+  let page = Page.make(
+    ~seal,
+    ~motion={calm: () => calm.contents},
+    ~depth={can: () => deep.contents},
+    ~text,
+  )
   await page.reads(hash)
 
   let shown = () =>
@@ -25,6 +31,21 @@ let builds = async ({step}, hash) => {
     }
 
   step("the system asks for less motion", () => calm := true)
+  step("the browser cannot draw the {string} look", (_: string) => deep := false)
+  step("the {string} look fails", (_: string) => page.fails())
+  step("the look is {string}", (look: string) =>
+    expect(
+      switch page.look {
+      | Deep => "3D"
+      | Flat => "text"
+      },
+    ).toEqual(look)
+  )
+  step("there is no other look", () => expect(page.deep).toBe(false))
+  step("there is another look", () => expect(page.deep).toBe(true))
+  step("the mushrooms are there", () => page.grows())
+  step("the name in text is there", () => expect(page.there).toBe(true))
+  step("the name in text is not there", () => expect(page.there).toBe(false))
 
   step("the page is {string}", (name: string) =>
     expect(
@@ -50,9 +71,11 @@ let builds = async ({step}, hash) => {
   step("the page shows {string}", (name: string) => expect(shown()).toContain(name))
   step("the page does not hold {string}", (name: string) => expect(shown()).not.toContain(name))
   step("I open the gift", () => page.opens())
+  step("I click anywhere on the page", () => page.opens())
   step("I see it again", () => page.opens())
   step("the animation ends", () => page.ends())
 
+  step("the address changes to {string}", async (hash: string) => await page.reads(hash))
   step("the address changes to the link of {string}, who gives to {string}", async (
     giver: string,
     receiver: string,
@@ -63,8 +86,22 @@ given1("the address ends with {string}", (given, ending: string) =>
   given->builds(ending->String.replace("#", ""))
 )
 
+given2("the address ends with {string}, with {string}", (given, ending: string, search: string) =>
+  given->builds(~text=search == "?text", ending->String.replace("#", ""))
+)
+
 given2("the link of {string}, who gives to {string}", async (
   given,
   giver: string,
   receiver: string,
 ) => await given->builds(await sealed(giver, receiver)))
+
+// The library binds 3 values at most: the third one goes through an external.
+@module("@epure/vitest") external given3: (string, ('a, 'b, 'c, 'd) => 'r) => unit = "Given"
+
+given3("the link of {string}, who gives to {string}, with {string}", async (
+  given,
+  giver: string,
+  receiver: string,
+  search: string,
+) => await given->builds(~text=search == "?text", await sealed(giver, receiver)))

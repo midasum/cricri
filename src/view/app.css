@@ -303,6 +303,59 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   100% { transform: none; }
 }
 
+/* ── The 3D look ───────────────────────────────────────────────────────── */
+
+/* The scene fills the screen, behind the page. It takes the pointer only when
+   the name is there: a click makes a tornado, two fingers move the view. */
+.stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.stage--hands { pointer-events: auto; touch-action: none; }
+.setup--deep { background: var(--deeper); }
+.setup--deep .card { position: relative; z-index: 1; }
+/* The page scrolls: the link at the bottom left stays clear of the form's end. */
+.setup { padding-bottom: 88px; }
+.gift--deep { background: var(--deeper); position: relative; }
+.gift--deep .gift__words, .gift--deep .gift__stage, .gift--deep .gift__foot { z-index: 1; }
+.gift--deep .gift__words, .gift--deep .gift__foot, .gift__corner { text-shadow: 0 0 10px var(--deeper), 0 0 10px var(--deeper); }
+
+/* Open: the words at the top, the amount at the bottom, and the name in text at
+   the bottom right, when the mushrooms are there. The words let the pointer
+   pass to the scene. */
+/* The box is in the scene: the page keeps its place, and the button on it. */
+.gift__space { display: block; width: 100%; aspect-ratio: 1; }
+.gift--closed { cursor: pointer; }
+.gift--deep.gift--open { grid-template-rows: auto 1fr auto; }
+.gift--deep.gift--open .gift__words { align-self: start; min-height: 0; pointer-events: none; }
+.gift--deep.gift--open .gift__stage { display: none; }
+.gift--deep.gift--open .gift__foot { grid-row: 3; pointer-events: none; }
+.gift--deep.gift--open .gift__foot button { pointer-events: auto; }
+.gift--deep .gift__amount {
+  position: fixed; left: 16px; right: 16px; bottom: max(104px, calc(env(safe-area-inset-bottom) + 88px));
+  pointer-events: none; text-shadow: 0 0 10px var(--deeper), 0 0 10px var(--deeper);
+}
+.gift__name--deep {
+  position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(112px, calc(env(safe-area-inset-bottom) + 96px));
+  max-width: 40%; text-align: right; pointer-events: none; animation: none;
+  font: 700 clamp(18px, 4vw, 26px)/1.2 var(--mono); color: var(--cyan);
+  text-shadow: 0 0 18px #36f9f699, 0 0 10px var(--deeper);
+  opacity: 0; transition: opacity 2.5s ease;
+}
+.gift__name--there { opacity: 1; }
+/* The other look, and a draw of one's own, at the bottom left. */
+.gift__corner, .setup__corner {
+  position: fixed; z-index: 2; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex; gap: 8px;
+}
+.gift__corner .second, .setup__corner .second {
+  display: grid; place-items: center; min-height: 40px; padding: 0 14px; font-size: 14px;
+  background: #171520cc; color: var(--ink); text-decoration: none;
+}
+@media (max-width: 700px) {
+  /* The buttons at the bottom left take the bottom line: the rest goes up. */
+  .gift--deep.gift--open .gift__foot { padding-bottom: 52px; }
+  .gift--deep .gift__amount { bottom: max(156px, calc(env(safe-area-inset-bottom) + 140px)); }
+  .gift__name--deep { bottom: max(224px, calc(env(safe-area-inset-bottom) + 208px)); max-width: calc(100% - 40px); }
+}
+
 /* A telephone held sideways: the words beside the box. */
 @media (max-height: 520px) and (min-width: 560px) {
   .gift { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto minmax(84px, auto); column-gap: 20px; }

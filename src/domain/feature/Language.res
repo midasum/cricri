@@ -45,6 +45,11 @@ type key =
   | @as("gift.limit") GiftLimit
   | @as("gift.secret") GiftSecret
   | @as("gift.again") GiftAgain
+  | @as("gift.flat") GiftFlat
+  | @as("gift.deep") GiftDeep
+  | @as("gift.own") GiftOwn
+  | @as("setup.flat") SetupFlat
+  | @as("setup.deep") SetupDeep
   | @as("gift.broken") GiftBroken
 
 /** A text in English, then in French. */
@@ -88,6 +93,11 @@ let both = (key: key): (string, string) =>
   | GiftLimit => ("No more, no less", "Ni plus, ni moins")
   | GiftSecret => ("Shh! Keep it secret.", "Chut ! Garde le secret.")
   | GiftAgain => ("See it again", "Revoir")
+  | GiftFlat => ("See as text", "Voir en texte")
+  | GiftDeep => ("See in 3D", "Voir en 3D")
+  | GiftOwn => ("Make my own", "Créer le mien")
+  | SetupFlat => ("Remove background", "Enlever le fond")
+  | SetupDeep => ("Show background", "Afficher le fond")
   | GiftBroken => (
       "Oh no! This gift does not open. Ask the organizer for your link again.",
       "Oh non ! Ce cadeau ne s'ouvre pas. Redemande ton lien à la personne qui organise.",
