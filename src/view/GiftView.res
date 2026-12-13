@@ -8,11 +8,6 @@ open TiliaReact
 
 external style: dict<string> => JsxDOM.style = "%identity"
 
-/** The same gift, in the text look or not: the page loads again. The setup
- * page is the address with nothing more. */
-let looks: bool => string = %raw(`text => location.pathname + (text ? "?text" : "") + location.hash`)
-let own: unit => string = %raw(`() => location.pathname + location.search`)
-
 /** The letters that one line must hold: the longest word, or half of a long
  * name, which then takes two lines. The stylesheet makes the name fit. */
 let fits = (name: string) => {
@@ -107,14 +102,14 @@ let make = leaf((~page: Page.t, ~gift: Link.gift, ~language: Language.t) => {
           </>
         : React.null}
     </div>
-    // At the bottom left: the other look, and a draw of one's own. The empty
-    // address is the setup page.
+    // At the bottom left: the other look, the same gift that loads again, and
+    // a draw of one's own, the setup page at the root.
     {page.stage == Open
       ? <nav className="gift__corner">
           {page.deep
-            ? <a className="second" href={looks(deep)}> {say(deep ? GiftFlat : GiftDeep, [])} </a>
+            ? <a className="second" href={page.other}> {say(deep ? GiftFlat : GiftDeep, [])} </a>
             : React.null}
-          <a className="second" href={own()}> {say(GiftOwn, [])} </a>
+          <a className="second" href={page.own}> {say(GiftOwn, [])} </a>
           {page.fillable
             ? <button className="second" onClick={_ => page.fills()}> {say(GiftWhole, [])} </button>
             : React.null}

@@ -1,17 +1,24 @@
 Feature: Gift
 
   The address decides the page. With nothing after the "#", it is the setup
-  page. With a link, it is the gift page.
+  page. With a link, it is the gift page. In the folder "/text/", the page
+  is in the text look.
 
   Scenario: An address with no gift opens the setup page
     Given the address ends with ""
     Then the page is "setup"
 
   Scenario: The address asks for the text, and the setup page has no 3D background
-    Given the address ends with "", with "?text"
+    Given the address ends with "", at "/text/"
     Then the page is "setup"
     And the look is "text"
     And there is another look
+    And the other look opens "/", with the same hash
+
+  Scenario: The setup page removes its 3D background in the folder of the text
+    Given the address ends with ""
+    Then the look is "3D"
+    And the other look opens "/text/", with the same hash
 
   Scenario: The gift waits for a click
     Given the link of "Léa", who gives to "Marc"
@@ -64,14 +71,22 @@ Feature: Gift
     Then the name in text is there
 
   Scenario: The address asks for the text, and a link gives the 3D again
-    Given the link of "Léa", who gives to "Marc", with "?text"
+    Given the link of "Léa", who gives to "Marc", at "/text/"
     When I open the gift
     And the animation ends
     Then the look is "text"
     And there is another look
+    And the other look opens "/", with the same hash
+
+  Scenario: A link gives the same gift as text
+    Given the link of "Léa", who gives to "Marc"
+    When I open the gift
+    And the animation ends
+    Then the look is "3D"
+    And the other look opens "/text/", with the same hash
 
   Scenario: The look stays when I see it again
-    Given the link of "Léa", who gives to "Marc", with "?text"
+    Given the link of "Léa", who gives to "Marc", at "/text/"
     When I open the gift
     And the animation ends
     And I see it again
@@ -83,6 +98,12 @@ Feature: Gift
     And the animation ends
     And the address changes to ""
     Then the page is "setup"
+
+  Scenario: "Make my own" in the text look opens the setup at the root
+    Given the link of "Léa", who gives to "Marc", at "/text/"
+    When I open the gift
+    And the animation ends
+    Then "Make my own" opens "/"
 
   Scenario: A link gives the full screen, when the browser can
     Given the link of "Léa", who gives to "Marc"

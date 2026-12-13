@@ -3,9 +3,10 @@ open Tilia
 // The address decides the page: the setup, a gift, or a gift that does not
 // open. The name of the person who receives is out of reach until the gift
 // is open. The open gift shows the name in 3D, or as text when the address
-// asks for it ("?text"). A link gives the other look, when the browser can draw
-// in 3D: it loads the page again, with the other address. Another link gives
-// the full screen, when the browser can.
+// asks for it (the path "/text/"). A link gives the other look, when the
+// browser can draw in 3D: it loads the page again, with the other address.
+// Another link gives the full screen, when the browser can. "Make my own"
+// opens the setup at the root, in 3D.
 
 type stage = Closed | Opening | Open
 
@@ -33,6 +34,10 @@ type t = {
   mutable failed: bool,
   /** In the 3D look, all the mushrooms of the name are there. */
   mutable there: bool,
+  /** The address of the other look: the same hash, in the other folder. */
+  other: string,
+  /** The address of "Make my own": the setup page, at the root. */
+  own: string,
   /** The page fills the screen. */
   mutable full: bool,
   /** The link to the full screen shows: the browser can, and it is not full. */
@@ -57,8 +62,9 @@ let make = (
   ~motion: Motion.t,
   ~depth: Depth.t,
   ~screen: Screen.t=Screen.none,
-  ~text=false,
+  ~path="/",
 ): t => {
+  let text = path->Address.text
   let page = carve(({derived}) => {
     view: Reading,
     stage: Closed,
@@ -69,6 +75,8 @@ let make = (
     deep: depth.can() && !motion.calm(),
     failed: false,
     there: false,
+    other: derived((self: t) => path->Address.at(~text=self.look == Deep, self.hash)),
+    own: path->Address.root,
     full: false,
     fillable: derived((self: t) => screen.can() && !self.full),
     fills: () => screen.fills(),

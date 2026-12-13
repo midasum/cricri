@@ -9,7 +9,7 @@ let page = Page.make(
   ~motion=LiveBrowser.motion,
   ~depth=LiveBrowser.depth,
   ~screen=LiveBrowser.screen,
-  ~text=LiveBrowser.text(),
+  ~path=LiveBrowser.path(),
 )
 let setup = Setup.make(
   ~dice=LiveDice.make(),

@@ -28,11 +28,13 @@ let fullFollows: (bool => unit) => unit = %raw(`calls =>
   addEventListener("fullscreenchange", () => calls(!!document.fullscreenElement))`)
 let screen: Screen.t = {can: fullCan, fills, follows: fullFollows}
 
-/** The address asks for the name as text: "?text". */
-let text: unit => bool = %raw(`() => new URLSearchParams(location.search).has("text")`)
+/** The path of the page: "/", or "/text/" for the text look. */
+let path: unit => string = %raw(`() => location.pathname`)
 
-// The links of a draw have no "?text": each person chooses their own look.
-let base: unit => string = %raw(`() => location.origin + location.pathname`)
+// The links of a draw are at the root, never in "text/": each person chooses
+// their own look.
+let origin: unit => string = %raw(`() => location.origin`)
+let base = () => origin() ++ path()->Address.root
 let hash: unit => string = %raw(`() => location.hash.slice(1)`)
 let follows: (string => unit) => unit = %raw(`calls =>
   addEventListener("hashchange", () => calls(location.hash.slice(1)))`)

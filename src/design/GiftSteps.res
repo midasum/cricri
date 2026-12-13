@@ -13,7 +13,7 @@ let sealed = async (giver, receiver) => {
   links->Array.getUnsafe(0)
 }
 
-let builds = async ({step}, ~text=false, hash) => {
+let builds = async ({step}, ~path="/", hash) => {
   let calm = ref(false)
   let deep = ref(true)
   // A browser that gives the full screen at once, when it can.
@@ -28,7 +28,7 @@ let builds = async ({step}, ~text=false, hash) => {
       fills: () => full.contents(true),
       follows: calls => full := calls,
     },
-    ~text,
+    ~path,
   )
   await page.reads(hash)
 
@@ -59,6 +59,12 @@ let builds = async ({step}, ~text=false, hash) => {
   step("the mushrooms are there", () => page.grows())
   step("the name in text is there", () => expect(page.there).toBe(true))
   step("the name in text is not there", () => expect(page.there).toBe(false))
+  // The links load the page again: the same hash, or none for a draw of my own.
+  let same = page.hash == "" ? "" : "#" ++ page.hash
+  step("the other look opens {string}, with the same hash", (path: string) =>
+    expect(page.other).toEqual(path ++ same)
+  )
+  step("{string} opens {string}", (_: string, path: string) => expect(page.own).toEqual(path))
 
   step("the page is {string}", (name: string) =>
     expect(
@@ -99,8 +105,8 @@ given1("the address ends with {string}", (given, ending: string) =>
   given->builds(ending->String.replace("#", ""))
 )
 
-given2("the address ends with {string}, with {string}", (given, ending: string, search: string) =>
-  given->builds(~text=search == "?text", ending->String.replace("#", ""))
+given2("the address ends with {string}, at {string}", (given, ending: string, path: string) =>
+  given->builds(~path, ending->String.replace("#", ""))
 )
 
 given2("the link of {string}, who gives to {string}", async (
@@ -112,9 +118,9 @@ given2("the link of {string}, who gives to {string}", async (
 // The library binds 3 values at most: the third one goes through an external.
 @module("@epure/vitest") external given3: (string, ('a, 'b, 'c, 'd) => 'r) => unit = "Given"
 
-given3("the link of {string}, who gives to {string}, with {string}", async (
+given3("the link of {string}, who gives to {string}, at {string}", async (
   given,
   giver: string,
   receiver: string,
-  search: string,
-) => await given->builds(~text=search == "?text", await sealed(giver, receiver)))
+  path: string,
+) => await given->builds(~path, await sealed(giver, receiver)))

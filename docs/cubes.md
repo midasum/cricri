@@ -164,13 +164,16 @@ rain that becomes snow. The croquis keeps the cubes and the mix.
   around the name. When all the mushrooms are there, the name comes as text at
   the bottom right.
 - At the bottom left of the open gift: "See as text" (or "See in 3D") and
-  "Make my own" (Anna, 2026-12-13). The look is in the address: "See as text"
-  loads the page again with "?text", and "See in 3D" loads it again without.
-  "Make my own" opens the setup page, in the same look.
-- The setup page has the 3D background only without "?text". A link at its
-  bottom left removes the background ("?text"), or shows it again.
-- The links of a draw never have "?text": each person sees the 3D first, and
-  chooses their own look.
+  "Make my own" (Anna, 2026-12-13). The look is in the path of the address:
+  "See as text" loads the same gift again in the page "/text/" (the same
+  "#…"), and "See in 3D" loads it again at "/". "Make my own" always opens
+  the setup page at "/", never at "/text/" (Anna, 2026-12-13).
+- The setup page has the 3D background only at "/". A link at its bottom
+  left removes the background ("/text/"), or shows it again ("/").
+- The links of a draw are always at "/", never at "/text/": each person sees
+  the 3D first, and chooses their own look.
+- The build makes "text/index.html" from "index.html", with the same social
+  preview. GitHub Pages sends "/text" to "/text/", with the same "#…".
 - No WebGL2, no WebAssembly, less motion, or a scene that fails: the text
   look, with no link to the 3D.
 

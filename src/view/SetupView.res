@@ -184,21 +184,25 @@ module Links = {
   })
 }
 
-/** The same page with or without the background: it loads again. */
-let looks: bool => string = %raw(`text => location.pathname + (text ? "?text" : "") + location.hash`)
-
 // Behind the form, when the browser can draw it and the address does not ask
-// for the text ("?text"): the rain on the floor, and the grass. A link at the
-// bottom left removes it, or shows it again.
+// for the text ("/text/"): the rain on the floor, and the grass. A link at the
+// bottom left removes it, or shows it again: the page loads again at the
+// other address.
 @react.component
-let make = leaf((~setup: Setup.t, ~language: Language.t, ~deep: bool, ~look: Page.look) => {
+let make = leaf((
+  ~setup: Setup.t,
+  ~language: Language.t,
+  ~deep: bool,
+  ~look: Page.look,
+  ~other: string,
+) => {
   let shown = deep && look == Deep
   <main className={shown ? "setup setup--deep" : "setup"}>
     {shown ? <Stage /> : React.null}
     {setup.links->Array.length == 0 ? <Form setup language /> : <Links setup language />}
     {deep
       ? <nav className="setup__corner">
-          <a className="second" href={looks(shown)}>
+          <a className="second" href={other}>
             {React.string(language->Language.say(shown ? SetupFlat : SetupDeep))}
           </a>
         </nav>
