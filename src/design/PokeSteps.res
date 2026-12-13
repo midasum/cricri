@@ -314,57 +314,82 @@ given2("the name {string} in cubes, with the seed {number}", async (
 
   step("two fingers slide on the trackpad", () => {
     view := (params->Engine.value("turn"), params->Engine.value("tilt"))
-    screen.contents.hands.wheels({dx: 60., dy: 0., control: false})
+    screen.contents.hands.wheels({dx: 60., dy: 0., control: false, x: 500., y: 350.})
   })
 
+  // The distance from the eye to the place of the floor that it looks at.
   let distances = []
   let distance = () => {
     let {eye} = screen.contents.view()
-    Math.hypotMany(eye)
+    let aim = screen.contents.aim
+    Math.hypot(eye->Array.getUnsafe(0) -. aim->Array.getUnsafe(0), eye->Array.getUnsafe(1))
+    ->Math.hypot(eye->Array.getUnsafe(2) -. aim->Array.getUnsafe(1))
   }
-  // Two fingers that start at `from` pixels apart and end at `to`.
-  let pinches = (from, to) => {
-    mouse(~touch=true, (500. -. from /. 2., 350.))
-    mouse(~id=2, ~touch=true, ~time=500., (500. +. from /. 2., 350.))
+  // The distance that shows the full name: the eye at the start.
+  let fits = () => {
+    let full = Engine.screen(life.contents, Engine.params([]))
+    Math.hypotMany(full.view().eye)
+  }
+  // The middle of the first letter, on the screen.
+  let first = () => {
+    let at = Array.fromInitializer(~length=many(), k => life.contents->Engine.place(k))
+    let left = at->Array.reduce(infinity, (least, (x, _)) => Math.min(least, x))
+    let letter = at->Array.filter(((x, _)) => x < left +. 3.)
+    let mean = side => letter->Array.map(side)->Engine.mean
+    pixel((mean(Pair.first), mean(Pair.second)))
+  }
+  // The place of the floor under a point of the screen, where the eye goes.
+  let floor = ((x, y)) => {
+    let {x, z}: Engine.spot = screen.contents.floor(x, y)->Option.getOrThrow
+    (x, z)
+  }
+  let held = ref((0., 0.))
+  let placed = ref((0., 0.))
+  // Two fingers around `(x, y)` that start at `from` pixels apart and end at `to`.
+  let pinches = (~from=40., ~to=400., (x, y)) => {
+    mouse(~touch=true, (x -. from /. 2., y))
+    mouse(~id=2, ~touch=true, ~time=500., (x +. from /. 2., y))
     for step in 1 to 40 {
       let s = (to -. from) /. 2. *. Int.toFloat(step) /. 40.
-      screen.contents.hands.moves({id: 1, x: 500. -. from /. 2. -. s, y: 350.})
-      screen.contents.hands.moves({id: 2, x: 500. +. from /. 2. +. s, y: 350.})
+      screen.contents.hands.moves({id: 1, x: x -. from /. 2. -. s, y})
+      screen.contents.hands.moves({id: 2, x: x +. from /. 2. +. s, y})
     }
     screen.contents.hands.ups({id: 1})
     screen.contents.hands.ups({id: 2})
-    distances->Array.push(distance())
   }
-  step("two fingers come together, then go apart", () => {
+  step("two fingers go apart over the first letter", () => {
+    held := first()
+    placed := floor(held.contents)
     distances->Array.push(distance())
-    pinches(500., 100.)
-    pinches(100., 300.)
+    pinches(held.contents)
+    distances->Array.push(distance())
   })
-  step("the eye goes away, then comes nearer", () => {
-    let (start, away, near) = (
-      distances->Array.getUnsafe(0),
-      distances->Array.getUnsafe(1),
-      distances->Array.getUnsafe(2),
-    )
-    expect(away).toBeGreaterThan(start)
-    expect(near).toBeLessThan(away)
+  step("I pinch on the trackpad over the first letter", () => {
+    held := first()
+    placed := floor(held.contents)
+    distances->Array.push(distance())
+    let (x, y) = held.contents
+    screen.contents.hands.wheels({dx: 0., dy: -100., control: true, x, y})
+    distances->Array.push(distance())
   })
-  step("never nearer than the distance that shows the full name", () => {
-    // From the start, the eye is at the distance that shows the full name.
-    let full = Engine.screen(life.contents, Engine.params([]))
-    let fits = Math.hypotMany(full.view().eye)
+  step("the eye comes nearer", () =>
+    expect(distances->Array.getUnsafe(1)).toBeLessThan(distances->Array.getUnsafe(0))
+  )
+  let stays = () => expect(Engine.far(floor(held.contents), placed.contents)).toBeLessThan(0.05)
+  step("the place between the two fingers stays under them", stays)
+  step("the place under the pointer stays under it", stays)
+  step("never nearer than {number} times the distance that shows the full name", (times: float) => {
     for _ in 1 to 5 {
-      mouse(~touch=true, (480., 350.))
-      mouse(~id=2, ~touch=true, ~time=900., (520., 350.))
-      screen.contents.hands.moves({id: 1, x: 100., y: 350.})
-      screen.contents.hands.moves({id: 2, x: 900., y: 350.})
-      screen.contents.hands.ups({id: 1})
-      screen.contents.hands.ups({id: 2})
+      pinches(~from=40., ~to=800., (500., 350.))
     }
-    expect(distance()).toBeGreaterThanOrEqual(fits *. 0.999)
+    expect(distance()).toBeGreaterThanOrEqual(fits() /. times *. 0.999)
+  })
+  step("the eye shows the full name", () => {
+    expect(distance()).toBeCloseTo(fits(), ~digits=3)
+    expect(screen.contents.aim).toEqual([0., 0.])
   })
 
-  step("I turn the view", () => screen.contents.hands.wheels({dx: 80., dy: 60., control: false}))
+  step("I turn the view", () => screen.contents.hands.wheels({dx: 80., dy: 60., control: false, x: 500., y: 350.}))
   step("I tap two times quickly", () => {
     mouse(~touch=true, ~time=10000., (500., 400.))
     screen.contents.hands.ups({id: 1})

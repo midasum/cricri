@@ -16,10 +16,18 @@ let sealed = async (giver, receiver) => {
 let builds = async ({step}, ~text=false, hash) => {
   let calm = ref(false)
   let deep = ref(true)
+  // A browser that gives the full screen at once, when it can.
+  let whole = ref(true)
+  let full = ref(_ => ())
   let page = Page.make(
     ~seal,
     ~motion={calm: () => calm.contents},
     ~depth={can: () => deep.contents},
+    ~screen={
+      can: () => whole.contents,
+      fills: () => full.contents(true),
+      follows: calls => full := calls,
+    },
     ~text,
   )
   await page.reads(hash)
@@ -43,6 +51,11 @@ let builds = async ({step}, ~text=false, hash) => {
   )
   step("there is no other look", () => expect(page.deep).toBe(false))
   step("there is another look", () => expect(page.deep).toBe(true))
+  step("the browser cannot show a page in full screen", () => whole := false)
+  step("there is a link to the full screen", () => expect(page.fillable).toBe(true))
+  step("there is no link to the full screen", () => expect(page.fillable).toBe(false))
+  step("I ask for the full screen", () => page.fills())
+  step("the page fills the screen", () => expect(page.full).toBe(true))
   step("the mushrooms are there", () => page.grows())
   step("the name in text is there", () => expect(page.there).toBe(true))
   step("the name in text is not there", () => expect(page.there).toBe(false))

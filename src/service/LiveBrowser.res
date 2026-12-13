@@ -19,6 +19,15 @@ let can: unit => bool = %raw(`() => {
 }`)
 let depth: Depth.t = {can: can}
 
+let fullCan: unit => bool = %raw(`() =>
+  !!document.fullscreenEnabled && typeof document.documentElement.requestFullscreen === "function"`)
+let fills: unit => unit = %raw(`() => {
+  document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {})
+}`)
+let fullFollows: (bool => unit) => unit = %raw(`calls =>
+  addEventListener("fullscreenchange", () => calls(!!document.fullscreenElement))`)
+let screen: Screen.t = {can: fullCan, fills, follows: fullFollows}
+
 /** The address asks for the name as text: "?text". */
 let text: unit => bool = %raw(`() => new URLSearchParams(location.search).has("text")`)
 

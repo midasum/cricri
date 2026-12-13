@@ -48,6 +48,7 @@ type key =
   | @as("gift.flat") GiftFlat
   | @as("gift.deep") GiftDeep
   | @as("gift.own") GiftOwn
+  | @as("gift.whole") GiftWhole
   | @as("setup.flat") SetupFlat
   | @as("setup.deep") SetupDeep
   | @as("gift.broken") GiftBroken
@@ -96,6 +97,7 @@ let both = (key: key): (string, string) =>
   | GiftFlat => ("See as text", "Voir en texte")
   | GiftDeep => ("See in 3D", "Voir en 3D")
   | GiftOwn => ("Make my own", "Créer le mien")
+  | GiftWhole => ("Full screen", "Plein écran")
   | SetupFlat => ("Remove background", "Enlever le fond")
   | SetupDeep => ("Show background", "Afficher le fond")
   | GiftBroken => (

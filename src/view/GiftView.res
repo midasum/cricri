@@ -42,7 +42,8 @@ let make = leaf((~page: Page.t, ~gift: Link.gift, ~language: Language.t) => {
     onClick={_ =>
       if page.stage == Closed {
         page.opens()
-      }}>
+      }}
+  >
     {deep
       ? <Stage
           name
@@ -61,8 +62,11 @@ let make = leaf((~page: Page.t, ~gift: Link.gift, ~language: Language.t) => {
         <div className="gift__reveal">
           <p className="gift__for"> {say(GiftFor, [("event", gift.event)])} </p>
           <p
-            className={deep ? `gift__name gift__name--deep${page.there ? " gift__name--there" : ""}` : "gift__name"}
-            style={receiver->fits}>
+            className={deep
+              ? `gift__name gift__name--deep${page.there ? " gift__name--there" : ""}`
+              : "gift__name"}
+            style={receiver->fits}
+          >
             {React.string(receiver)}
           </p>
           <p className="gift__amount">
@@ -79,7 +83,7 @@ let make = leaf((~page: Page.t, ~gift: Link.gift, ~language: Language.t) => {
     <div className="gift__stage">
       {deep ? React.null : <Scene />}
       {page.stage == Closed
-        // The click of the button goes up to the page, which opens the gift.
+      // The click of the button goes up to the page, which opens the gift.
         ? <button className="gift__button">
             {deep ? <span className="gift__space" /> : <GiftBox />}
             <span className="pill"> {say(GiftOpen, [])} </span>
@@ -111,6 +115,9 @@ let make = leaf((~page: Page.t, ~gift: Link.gift, ~language: Language.t) => {
             ? <a className="second" href={looks(deep)}> {say(deep ? GiftFlat : GiftDeep, [])} </a>
             : React.null}
           <a className="second" href={own()}> {say(GiftOwn, [])} </a>
+          {page.fillable
+            ? <button className="second" onClick={_ => page.fills()}> {say(GiftWhole, [])} </button>
+            : React.null}
         </nav>
       : React.null}
   </main>

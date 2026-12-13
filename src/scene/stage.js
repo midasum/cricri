@@ -414,6 +414,8 @@ export const stage = async (canvas, params, options = {}) => {
    * and the grass. `what` is "mushrooms", "cubes" or "mix". */
   const opens = (name = '', { what = 'mushrooms', letters = 'small', after = 0 } = {}) => {
     scene?.life.ends()
+    // A new name: the eye looks at its middle.
+    camera.aim.fill(0)
     const at = name ? places(name, letters) : []
     const seed = Math.floor(Math.random() * 1e6)
     // In the mix, each pixel is a mushroom or a cube, at random.
@@ -473,13 +475,13 @@ export const stage = async (canvas, params, options = {}) => {
     })
 
   /** The place on the floor under a point of the screen. */
-  const onFloor = (clientX, clientY) => {
-    const box = canvas.getBoundingClientRect(), view = camera(scene.size, box.width / box.height)
+  const onFloor = (clientX, clientY, settled = false) => {
+    const box = canvas.getBoundingClientRect(), view = camera(scene.size, box.width / box.height, 0, settled)
     return under(view, ((clientX - box.left) / box.width) * 2 - 1, 1 - ((clientY - box.top) / box.height) * 2, params.turn)
   }
 
   // The cubes that grow do not feel the tornado yet.
-  const hold = pointer({ params, sets, resets, finger: () => scene.finger, under: onFloor })
+  const hold = pointer({ params, sets, resets, finger: () => scene.finger, under: onFloor, aim: camera.aim })
   if (hands) {
     canvas.addEventListener('pointerdown', event => {
       canvas.setPointerCapture(event.pointerId)
@@ -489,7 +491,7 @@ export const stage = async (canvas, params, options = {}) => {
     for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, event => hold.ups({ id: event.pointerId }), { signal })
     canvas.addEventListener('wheel', event => {
       event.preventDefault()
-      hold.wheels({ dx: event.deltaX, dy: event.deltaY, control: event.ctrlKey })
+      hold.wheels({ dx: event.deltaX, dy: event.deltaY, control: event.ctrlKey, x: event.clientX, y: event.clientY })
     }, { passive: false, signal })
     canvas.addEventListener('dblclick', hold.backs, { signal })
   }

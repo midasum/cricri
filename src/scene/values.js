@@ -59,7 +59,7 @@ export const groups = {
     ['tilt', 'tilt', 15, 90, 1, 41],
     ['turn', 'turn', -70, 70, 1, -18],
     ['lens', 'lens', 0.8, 16, 0.1, 1.7],
-    ['away', 'distance of the eye', 1, 3, 0.01, 1],
+    ['away', 'distance of the eye', 0.2, 3, 0.01, 1],
   ],
   Arrival: [
     ['there', 'all there after (s)', 0.5, 40, 0.5, 20],

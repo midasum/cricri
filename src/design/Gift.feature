@@ -84,6 +84,22 @@ Feature: Gift
     And the address changes to ""
     Then the page is "setup"
 
+  Scenario: A link gives the full screen, when the browser can
+    Given the link of "Léa", who gives to "Marc"
+    When I open the gift
+    And the animation ends
+    Then there is a link to the full screen
+    When I ask for the full screen
+    Then the page fills the screen
+    And there is no link to the full screen
+
+  Scenario: A browser with no full screen has no link for it
+    Given the link of "Léa", who gives to "Marc"
+    And the browser cannot show a page in full screen
+    When I open the gift
+    And the animation ends
+    Then there is no link to the full screen
+
   Scenario: A browser that cannot draw in 3D shows the text, with no button
     Given the link of "Léa", who gives to "Marc"
     And the browser cannot draw the "3D" look

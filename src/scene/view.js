@@ -8,12 +8,16 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 
 /** The eye looks at the middle of the name, from just far enough to see all of
- * it between the words. `params` is read at each moment. */
+ * it between the words. A pinch brings it nearer to another place of the name:
+ * `camera.aim`, a place of the floor that the pointer moves. `params` is read
+ * at each moment. */
 export const eye = params => {
-  let seen = null
+  let seen = null, seenAim = [0, 0]
+  const aim = [0, 0]
   /** `pitch` is 0 on the floor and a quarter of a turn above it; `yaw` turns
-   * around the name. `size` is the size of the name on the floor. */
-  return (size, aspect, passed = 0) => {
+   * around the name. `size` is the size of the name on the floor. `settled`
+   * gives the view where the eye goes, and does not move it. */
+  const camera = (size, aspect, passed = 0, settled = false) => {
     const pitch = (params.tilt * Math.PI) / 180, yaw = (params.turn * Math.PI) / 180
     // `lens`: a small value is near and wide, a large one is far and orthogonal.
     const up = -0.06, f = params.lens, top = 0.5, foot = -0.56, side = 0.92
@@ -26,19 +30,31 @@ export const eye = params => {
     })
     let near = 2, far = 8000
     for (let i = 0; i < 30; i++) { const middle = (near + far) / 2; if (fits(middle)) far = middle; else near = middle }
-    // The eye can go farther than the distance that shows the whole name.
+    // The eye can go farther than the distance that shows the whole name, or
+    // nearer, toward the aim.
     far *= params.away
-    // It moves softly to a new distance, as when the name comes. `passed` is 0
-    // when the frame only reads the view.
-    seen = seen === null ? far : passed > 0 ? seen + (far - seen) * (1 - Math.exp(-passed * 0.9)) : seen
-    far = seen
-    const eye = z.map(v => v * far)
+    // The aim stays on the name, so the name never leaves the screen.
+    aim[0] = Math.max(-size.wide / 2, Math.min(size.wide / 2, aim[0]))
+    aim[1] = Math.max(-size.deep / 2, Math.min(size.deep / 2, aim[1]))
+    // It moves softly to a new distance and a new aim, as when the name comes.
+    // `passed` is 0 when the frame only reads the view.
+    let at = aim
+    if (!settled) {
+      const part = seen === null ? 1 : 1 - Math.exp(-passed * 0.9)
+      seen = seen === null ? far : seen + (far - seen) * part
+      seenAim = seenAim.map((v, k) => v + (aim[k] - v) * part)
+      far = seen
+      at = seenAim
+    }
+    const eye = z.map((v, k) => v * far + (k === 0 ? at[0] : k === 2 ? at[1] : 0))
     const front = Math.max(0.5, far * 0.1), end = far * 4, a = (end + front) / (front - end), b = (2 * end * front) / (front - end)
     const row = (v, s) => [v[0] * s, v[1] * s, v[2] * s, -dot(v, eye) * s]
     const X = row(x, f / aspect), Y = row(y, f), Z = row(z, 1), m = []
     for (let c = 0; c < 4; c++) m.push(X[c], Y[c] - up * Z[c], a * Z[c] + (c === 3 ? b : 0), -Z[c])
     return { eye, m, x, y, z, up, lens: [aspect / f, 1 / f] }
   }
+  camera.aim = aim
+  return camera
 }
 
 /** The place on the floor under a point of the screen, at the height of the
@@ -61,13 +77,27 @@ export const shows = (view, [x, y, z]) => {
 
 /** The pointer. A click or a tap makes a tornado, which follows the pointer and
  * grows while it stays down. Two fingers, or two fingers on a trackpad, turn
- * and tilt the view; a pinch moves the eye. A double tap puts the view back.
- * `finger()` is the tornado of the name now, and `under(x, y)` the place of
- * the floor under a point of the screen. */
-export const pointer = ({ params, sets, resets, finger, under }) => {
+ * and tilt the view; a pinch moves the eye toward the fingers, as on a map. A
+ * double tap puts the view back. `finger()` is the tornado of the name now,
+ * `under(x, y, settled)` the place of the floor under a point of the screen,
+ * and `aim` the place that the eye looks at. */
+export const pointer = ({ params, sets, resets, finger, under, aim }) => {
   const held = new Map()
   let tapped = { time: -1e9, x: 0, y: 0 }
-  const backs = () => ['turn', 'tilt', 'away'].forEach(resets)
+  const backs = () => {
+    ['turn', 'tilt', 'away'].forEach(resets)
+    aim.fill(0)
+  }
+  /** The eye goes to the distance `away`, and the place under the point [x, y]
+   * stays under it. */
+  const nears = (away, [x, y]) => {
+    const before = under(x, y, true)
+    sets('away', away)
+    const after = under(x, y, true)
+    if (!before || !after) return
+    aim[0] += before.x - after.x
+    aim[1] += before.z - after.z
+  }
   return {
     backs,
     downs: ({ id, x, y, touch, time }) => {
@@ -96,7 +126,7 @@ export const pointer = ({ params, sets, resets, finger, under }) => {
       const is = middle()
       sets('turn', params.turn - (is[0] - was[0]) * 0.3)
       sets('tilt', params.tilt + (is[1] - was[1]) * 0.25)
-      if (far > 20) sets('away', params.away * (far / Math.max(apart(), 20)))
+      if (far > 20) nears(params.away * (far / Math.max(apart(), 20)), is)
     },
     ups: ({ id }) => {
       held.delete(id)
@@ -104,8 +134,8 @@ export const pointer = ({ params, sets, resets, finger, under }) => {
     },
     /** A pinch on a trackpad is a wheel with the control key. Two fingers that
      * slide on it, or a wheel, turn and tilt the view. */
-    wheels: ({ dx, dy, control }) => {
-      if (control) return sets('away', params.away * Math.exp(dy * 0.01))
+    wheels: ({ dx, dy, control, x, y }) => {
+      if (control) return nears(params.away * Math.exp(dy * 0.01), [x, y])
       sets('turn', params.turn + dx * 0.15)
       sets('tilt', params.tilt - dy * 0.12)
     },

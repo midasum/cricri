@@ -48,12 +48,20 @@ Feature: Tornado
     When two fingers slide on the trackpad
     Then the view turns
 
-  Scenario: A pinch moves the eye
-    When two fingers come together, then go apart
-    Then the eye goes away, then comes nearer
-    But never nearer than the distance that shows the full name
+  Scenario: A pinch moves the eye toward the fingers
+    When two fingers go apart over the first letter
+    Then the eye comes nearer
+    And the place between the two fingers stays under them
+    But never nearer than 5 times the distance that shows the full name
+
+  Scenario: A pinch on a trackpad moves the eye toward the pointer
+    When I pinch on the trackpad over the first letter
+    Then the eye comes nearer
+    And the place under the pointer stays under it
 
   Scenario: A double tap puts the view back
     When I turn the view
+    And two fingers go apart over the first letter
     And I tap two times quickly
     Then the tilt is 41 degrees and the turn is -18 degrees
+    And the eye shows the full name

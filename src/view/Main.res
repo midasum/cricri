@@ -4,7 +4,13 @@ let language = Language.choose(LiveBrowser.languages())
 let address = LiveBrowser.address()
 let seal = LiveSeal.make()
 
-let page = Page.make(~seal, ~motion=LiveBrowser.motion, ~depth=LiveBrowser.depth, ~text=LiveBrowser.text())
+let page = Page.make(
+  ~seal,
+  ~motion=LiveBrowser.motion,
+  ~depth=LiveBrowser.depth,
+  ~screen=LiveBrowser.screen,
+  ~text=LiveBrowser.text(),
+)
 let setup = Setup.make(
   ~dice=LiveDice.make(),
   ~seal,

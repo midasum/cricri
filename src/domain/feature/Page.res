@@ -4,7 +4,8 @@ open Tilia
 // open. The name of the person who receives is out of reach until the gift
 // is open. The open gift shows the name in 3D, or as text when the address
 // asks for it ("?text"). A link gives the other look, when the browser can draw
-// in 3D: it loads the page again, with the other address.
+// in 3D: it loads the page again, with the other address. Another link gives
+// the full screen, when the browser can.
 
 type stage = Closed | Opening | Open
 
@@ -32,6 +33,12 @@ type t = {
   mutable failed: bool,
   /** In the 3D look, all the mushrooms of the name are there. */
   mutable there: bool,
+  /** The page fills the screen. */
+  mutable full: bool,
+  /** The link to the full screen shows: the browser can, and it is not full. */
+  fillable: bool,
+  /** Asks the browser for the full screen. */
+  fills: unit => unit,
   /** Only when the gift is open. */
   receiver: option<string>,
   reads: string => promise<unit>,
@@ -45,8 +52,14 @@ type t = {
   grows: unit => unit,
 }
 
-let make = (~seal: Seal.t, ~motion: Motion.t, ~depth: Depth.t, ~text=false): t =>
-  carve(({derived}) => {
+let make = (
+  ~seal: Seal.t,
+  ~motion: Motion.t,
+  ~depth: Depth.t,
+  ~screen: Screen.t=Screen.none,
+  ~text=false,
+): t => {
+  let page = carve(({derived}) => {
     view: Reading,
     stage: Closed,
     round: 0,
@@ -56,6 +69,9 @@ let make = (~seal: Seal.t, ~motion: Motion.t, ~depth: Depth.t, ~text=false): t =
     deep: depth.can() && !motion.calm(),
     failed: false,
     there: false,
+    full: false,
+    fillable: derived((self: t) => screen.can() && !self.full),
+    fills: () => screen.fills(),
     receiver: derived((self: t) =>
       switch (self.view, self.stage) {
       | (Gift(gift), Open) => Some(gift.receiver)
@@ -86,6 +102,7 @@ let make = (~seal: Seal.t, ~motion: Motion.t, ~depth: Depth.t, ~text=false): t =
           self.round = self.round + 1
           self.there = false
           self.calm = motion.calm()
+
           // Less motion: the text, with no 3D.
           self.deep = !self.calm && !self.failed && depth.can()
           if !self.deep {
@@ -114,3 +131,6 @@ let make = (~seal: Seal.t, ~motion: Motion.t, ~depth: Depth.t, ~text=false): t =
       }
     ),
   })
+  screen.follows(full => page.full = full)
+  page
+}

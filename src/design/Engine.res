@@ -269,7 +269,10 @@ let sizeOf = (at: array<(float, float)>) => {
 // ── The eye and the pointer ──────────────────────────────────────────────────
 
 type view = {eye: array<float>}
-@module("../scene/view.js") external eye: params => (size, float, float) => view = "eye"
+type camera = (size, float, float, bool) => view
+@module("../scene/view.js") external eye: params => camera = "eye"
+/** The place of the floor that the eye looks at: [x, z]. */
+@get external aim: camera => array<float> = "aim"
 type spot = {x: float, z: float}
 @module("../scene/view.js")
 external under: (view, float, float, float) => Nullable.t<spot> = "under"
@@ -279,7 +282,7 @@ external shows: (view, array<float>) => Nullable.t<(float, float)> = "shows"
 type press = {id: int, x: float, y: float, touch: bool, time: float}
 type moving = {id: int, x: float, y: float}
 type lift = {id: int}
-type wheel = {dx: float, dy: float, control: bool}
+type wheel = {dx: float, dy: float, control: bool, x: float, y: float}
 type pointer = {
   backs: unit => unit,
   downs: press => unit,
@@ -292,7 +295,8 @@ type hands = {
   sets: (string, float) => unit,
   resets: string => unit,
   finger: unit => finger,
-  under: (float, float) => Nullable.t<spot>,
+  under: (float, float, bool) => Nullable.t<spot>,
+  aim: array<float>,
 }
 @module("../scene/view.js") external pointer: hands => pointer = "pointer"
 @module("../scene/values.js") external limits: Dict.t<(float, float)> = "limits"
@@ -300,20 +304,41 @@ type hands = {
 /** A screen of 1000 × 700 pixels that shows a name, with its pointer. */
 let wide = 1000.
 let tall = 700.
-type screen = {view: unit => view, hands: pointer, sets: (string, float) => unit}
+type screen = {
+  view: unit => view,
+  hands: pointer,
+  sets: (string, float) => unit,
+  /** The place of the floor that the eye looks at: [x, z]. */
+  aim: array<float>,
+  /** The place of the floor under a pixel, where the eye goes. */
+  floor: (float, float) => option<spot>,
+}
 let screen = (life: life, params: params) => {
   let camera = eye(params)
   let size = sizeOf(life.at)
   // The eye moves softly to a new distance: 30 seconds let it get there.
-  let view = () => camera(size, wide /. tall, 30.)
+  let view = (~settled=false) => camera(size, wide /. tall, 30., settled)
   let sets = (name, v) => {
     let (least, most) = limits->Dict.getUnsafe(name)
     params->Dict.set(name, Math.min(most, Math.max(least, v)))
   }
   let resets = name => sets(name, starts->Dict.getUnsafe(name))
-  let onFloor = (x, y) =>
-    under(view(), x /. wide *. 2. -. 1., 1. -. y /. tall *. 2., params->value("turn"))
-  {view, sets, hands: pointer({params, sets, resets, finger: () => life.finger, under: onFloor})}
+  let onFloor = (x, y, settled) =>
+    under(view(~settled), x /. wide *. 2. -. 1., 1. -. y /. tall *. 2., params->value("turn"))
+  {
+    view: () => view(),
+    sets,
+    aim: camera->aim,
+    floor: (x, y) => onFloor(x, y, true)->Nullable.toOption,
+    hands: pointer({
+      params,
+      sets,
+      resets,
+      finger: () => life.finger,
+      under: onFloor,
+      aim: camera->aim,
+    }),
+  }
 }
 
 /** Where a place of the floor is on the screen, in pixels. */

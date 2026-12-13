@@ -283,8 +283,11 @@ not move.
 
 Two fingers turn and tilt the view: on a telephone, and on a trackpad. A pinch,
 or the wheel with the control key, moves the eye nearer or farther. The eye
-never comes nearer than the distance that shows the full name. A double click
-or a double tap puts the view back.
+comes up to 5 times nearer than the distance that shows the full name, toward
+the place between the two fingers, or under the pointer: that place stays
+under them, as on a map (Anna, 2026-12-13). A double click or a double tap
+puts the view back, with the full name. Refused: an eye that never comes
+nearer than the full name. It could not show a letter from near.
 
 The cubes do not feel the tornado while they grow, because they do not feel the
 wind yet.
