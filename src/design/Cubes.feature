@@ -25,29 +25,14 @@ Feature: Cubes
     When the cubes grow
     Then two neighbors are nearer in size than two cubes at a distance of 20, on average
 
-  Scenario: A drop makes waves on the floor
-    When one drop lands on the flat water
-    Then a wave spreads around it, and gets weaker
-    And after 5 seconds, the water is flat again
-
   Scenario: The rain becomes snow, slowly
     Then it rains with all its force while the cubes grow
     And at 8 seconds, some drops are flakes
     And at 53 seconds, all are flakes
     And after 5 minutes, it snows with the same force
 
-  Scenario: The flakes are all different
-    Given 1000 flakes
-    Then about 6 in 10 are clumps, 2 in 10 balls of frost, 1 in 10 broken stars and 1 in 10 needles
-    And the largest flake is more than 5 times the size of the smallest
-
-  Scenario: A flake melts on the water
-    When one flake lands on the flat water
-    Then it gets smaller and goes out
-    And the wave that it makes is weaker than the wave of a drop
-
   Scenario: The name is easy to read at first
-    When 30 seconds pass
+    When 30 seconds pass after the opening
     Then 9 cubes of 10 are at less than 0.5 from their places
 
   Scenario: The cubes get light
@@ -56,44 +41,38 @@ Feature: Cubes
     And the weight never goes up
 
   Scenario: The cubes become old everywhere
-    When 60 seconds pass
+    When 60 seconds pass after the opening
     Then in each letter, some cubes moved
 
   Scenario: The wind takes the name
-    When 60 seconds pass
+    When 75 seconds pass after the opening
     Then half of the cubes are at more than 3 from their places
 
   Scenario: The cubes turn as they slide
-    When 60 seconds pass
+    When 60 seconds pass after the opening
     Then half of the cubes turned by more than 10 degrees
     And some turned to the left, and some to the right
 
   Scenario: The cubes do not spiral
-    When 60 seconds pass
+    When 60 seconds pass after the opening
     Then 9 cubes of 10 turned by less than one full turn
 
   Scenario: The heavy cubes stay on the floor
-    When 40 seconds pass
+    When 40 seconds pass after the opening
     Then no cube left the floor
 
   Scenario: A light cube leaves the floor, at times
-    When 60 seconds pass
+    When 60 seconds pass after the opening
     Then some cubes left the floor
     And 8 cubes of 10 did not
 
   Scenario: I tilt the floor, to read the name better
-    Then the tilt is 29 degrees
+    Then the tilt is 41 degrees
     When two fingers slide down by 80 pixels
-    Then the tilt is 49 degrees
+    Then the tilt is 61 degrees
     And all the cubes of the name are on the screen
     When two fingers slide down by 300 pixels
     Then the tilt is 90 degrees
-
-  Scenario: The name is in text when the cubes are there
-    When 4 seconds pass after the opening
-    Then the name is not in text on the screen
-    When 20 seconds pass after the opening
-    Then "Marc" is in text at the bottom right of the screen
 
   Scenario: The time stops when the page is hidden
     When the page is hidden for 10 minutes

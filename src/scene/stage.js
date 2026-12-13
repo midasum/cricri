@@ -5,16 +5,18 @@
 import Box3D from 'box3d.js/inline'
 import { capFragment, capPoints, capVertex, stemFragment, stemPoints, stemVertex } from './fungus.js'
 import { bladeFragment, bladePoints, bladeVertex, grass, most } from './grass.js'
-import { growth } from './grow.js'
-import { hand, pokes } from './hand.js'
+import { pokes } from './hand.js'
 import { glsl, kinds } from './inner.js'
+import { frame as framed, life, weather } from './life.js'
 import { places } from './pixels.js'
 import { flashesMost, makeGift, tones } from './gift.js'
 import { makeSnow } from './snow.js'
+import { kindOf, souls as ownSouls } from './souls.js'
 import { limits, starts } from './values.js'
 import { makeWater } from './water.js'
+import { eye, pointer, under } from './view.js'
 import { waves } from './wind.js'
-import { half, world } from './world.js'
+import { half } from './world.js'
 
 // ── Shaders ────────────────────────────────────────────────────────────────
 
@@ -387,39 +389,7 @@ export const stage = async (canvas, params, options = {}) => {
 
   // ── Camera ─────────────────────────────────────────────────────────────────
 
-  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-
-  /** Looks at the middle of the name, from just far enough to see all of it
-   * between the words. `pitch` is 0 on the floor and a quarter of a turn above
-   * it; `yaw` turns around the name. */
-  let seen = null
-  const camera = (size, aspect, passed = 0) => {
-    const pitch = (params.tilt * Math.PI) / 180, yaw = (params.turn * Math.PI) / 180
-    // `lens`: a small value is near and wide, a large one is far and orthogonal.
-    const up = -0.06, f = params.lens, top = 0.5, foot = -0.56, side = 0.92
-    const z = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)]
-    const x = [Math.cos(yaw), 0, -Math.sin(yaw)], y = cross(z, x)
-    const corners = [-1, 1].flatMap(i => [-1, 1].map(k => [(size.wide / 2) * i, 0.5, (size.deep / 2) * k]))
-    const fits = far => corners.every(p => {
-      const deep = far - dot(p, z), h = (dot(p, y) * f) / deep + up
-      return deep > 1 && Math.abs((dot(p, x) * f) / aspect / deep) < side && h < top && h > foot
-    })
-    let near = 2, far = 8000
-    for (let i = 0; i < 30; i++) { const middle = (near + far) / 2; if (fits(middle)) far = middle; else near = middle }
-    // The eye can go farther than the distance that shows the whole name.
-    far *= params.away
-    // It moves softly to a new distance, as when the name comes. `passed` is 0
-    // when the frame only reads the view.
-    seen = seen === null ? far : passed > 0 ? seen + (far - seen) * (1 - Math.exp(-passed * 0.9)) : seen
-    far = seen
-    const eye = z.map(v => v * far)
-    const front = Math.max(0.5, far * 0.1), end = far * 4, a = (end + front) / (front - end), b = (2 * end * front) / (front - end)
-    const row = (v, s) => [v[0] * s, v[1] * s, v[2] * s, -dot(v, eye) * s]
-    const X = row(x, f / aspect), Y = row(y, f), Z = row(z, 1), m = []
-    for (let c = 0; c < 4; c++) m.push(X[c], Y[c] - up * Z[c], a * Z[c] + (c === 3 ? b : 0), -Z[c])
-    return { eye, m, x, y, z, up, lens: [aspect / f, 1 / f] }
-  }
+  const camera = eye(params)
 
   // ── The scene ──────────────────────────────────────────────────────────────
 
@@ -436,18 +406,15 @@ export const stage = async (canvas, params, options = {}) => {
   const group = (at, of) => ({
     at, of, many: at.length,
     data: new Float32Array(at.length * 8),
-    soul: new Float32Array(at.flatMap(() => [0, Math.random() * 400, Math.random()])),
-    // Where each one is in the parts of the 8 shaders: it keeps its place.
-    draw: at.map(Math.random),
+    ...ownSouls(at.length),
     parts: '',
   })
 
   /** Opens a name: it grows on the floor. With no name, only the floor, the rain
    * and the grass. `what` is "mushrooms", "cubes" or "mix". */
   const opens = (name = '', { what = 'mushrooms', letters = 'small', after = 0 } = {}) => {
-    scene?.world.ends()
-    // The things write the name in capitals: they are easier to read.
-    const at = name ? places(name.toLocaleUpperCase('fr'), letters) : []
+    scene?.life.ends()
+    const at = name ? places(name, letters) : []
     const seed = Math.floor(Math.random() * 1e6)
     // In the mix, each pixel is a mushroom or a cube, at random.
     const wild = at.map(() => what === 'mushrooms' || (what === 'mix' && Math.random() < params.mix))
@@ -455,25 +422,16 @@ export const stage = async (canvas, params, options = {}) => {
     const xs = at.map(([x]) => x), zs = at.map(([, z]) => z)
     // With no name, the eye sees the gift and the floor around it.
     const size = at.length > 0 ? { wide: Math.max(...xs) - Math.min(...xs) + 1, deep: Math.max(...zs) - Math.min(...zs) + 1 } : { wide: 12, deep: 6 }
-    const finger = hand(params)
     const block = group(pick(false).map(i => at[i]), pick(false)), caps = group(pick(true).map(i => at[i]), pick(true))
+    const lives = life(b3, at, wild, seed, params, { after })
     scene = {
-      world: world(b3, at, wild, seed, params, finger),
-      finger,
+      life: lives,
+      world: lives.world,
+      finger: lives.finger,
       block, caps,
       stems: new Float32Array(caps.many * 8),
-      at, seed,
+      at,
       size,
-      // The age goes on from the opening, with no jump. The things start to
-      // grow at the age `wait`. A mushroom near the places where the spores fell
-      // starts sooner: `heat` adds up the spores near each thing, and `born` is
-      // the age when it started, if it did before `wait`.
-      age: 0,
-      wait: after,
-      heat: new Float32Array(at.length),
-      born: new Float32Array(at.length).fill(Infinity),
-      stopped: false,
-      parts: '',
     }
     // The grass grows around the mushrooms, and alone on the empty floor. With
     // no grass, the grass before shrinks away.
@@ -496,115 +454,44 @@ export const stage = async (canvas, params, options = {}) => {
   /** Gives each thing its shader, by the parts of the panel. */
   const shares = () => {
     const parts = kinds.map((_, i) => params[`part${i}`])
-    const all = parts.reduce((a, b) => a + b)
     for (const [one, buffer] of [[scene.block, souls], [scene.caps, capSouls]]) {
       if (one.parts === parts.join()) continue
       one.parts = parts.join()
-      one.draw.forEach((draw, i) => {
-        let left = draw * all, kind = 0
-        while (kind < kinds.length - 1 && left >= parts[kind]) left -= parts[kind++]
-        one.soul[i * 3] = kind
-      })
+      one.draw.forEach((draw, i) => { one.soul[i * 3] = kindOf(draw, parts) })
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
       gl.bufferData(gl.ARRAY_BUFFER, one.soul, gl.STATIC_DRAW)
     }
   }
 
-  const growing = ['there', 'byWind', 'gust', 'growPatch', 'lateness', 'unequal']
-
-  /** How the things grow, made again when a parameter of it changes. */
-  const sized = scene => {
-    const asked = growing.map(name => params[name]).join()
-    if (scene.asked !== asked) {
-      scene.asked = asked
-      scene.growth = growth(scene.seed, scene.at, params)
-    }
-  }
-
-  /** A spore touched the water: the things near it get warmer. One that is
-   * warm enough starts to grow now, before the others. */
-  const heats = ([x, z]) => {
-    if (!scene || scene.age >= scene.wait) return
-    scene.at.forEach(([px, pz], i) => {
-      if (scene.born[i] < Infinity) return
-      scene.heat[i] += Math.exp(-((px - x) ** 2 + (pz - z) ** 2) / (2 * params.sporeReach ** 2))
-      if (scene.heat[i] >= params.sporeHeat) scene.born[i] = scene.age
-    })
-  }
-  /** The age of a thing in its growth: from its own start. */
-  const own = (scene, i) => scene.age - Math.min(scene.born[i], scene.wait)
-
   /** The cubes grow on the floor, from a point to their full size. */
   const grows = scene =>
-    scene.block.at.forEach(([x, z], i) => {
-      const { block, growth } = scene
-      const size = growth(block.of[i], own(scene, block.of[i]))
-      block.data.set([x, half * size, z, 0, 0, 0, 1, size], i * 8)
+    scene.block.at.forEach((_, k) => {
+      const { at, turn, size } = scene.life.cube(k)
+      scene.block.data.set(at, k * 8)
+      scene.block.data.set(turn, k * 8 + 3)
+      scene.block.data[k * 8 + 7] = size
     })
 
-  /** The place on the floor under a point of the screen, at the height of the
-   * middle of a cube, and the way of the eye along the floor. */
-  const under = event => {
+  /** The place on the floor under a point of the screen. */
+  const onFloor = (clientX, clientY) => {
     const box = canvas.getBoundingClientRect(), view = camera(scene.size, box.width / box.height)
-    const h = ((event.clientX - box.left) / box.width) * 2 - 1, v = 1 - ((event.clientY - box.top) / box.height) * 2
-    const ray = view.x.map((x, k) => x * h * view.lens[0] + view.y[k] * (v - view.up) * view.lens[1] - view.z[k])
-    if (ray[1] > -1e-3) return null
-    const far = (half - view.eye[1]) / ray[1], yaw = (params.turn * Math.PI) / 180
-    return { x: view.eye[0] + ray[0] * far, z: view.eye[2] + ray[2] * far, way: [-Math.sin(yaw), -Math.cos(yaw)] }
+    return under(view, ((clientX - box.left) / box.width) * 2 - 1, 1 - ((clientY - box.top) / box.height) * 2, params.turn)
   }
 
-  // A click or a tap makes a tornado, which follows the pointer and grows while
-  // it stays down. Two fingers, or two fingers on a trackpad, turn and tilt the
-  // view; a pinch moves the eye. The cubes that grow do not feel it yet.
-  const held = new Map()
-  let tapped = { time: -1e9, x: 0, y: 0 }
-  const backs = () => ['turn', 'tilt', 'away'].forEach(resets)
+  // The cubes that grow do not feel the tornado yet.
+  const hold = pointer({ params, sets, resets, finger: () => scene.finger, under: onFloor })
   if (hands) {
     canvas.addEventListener('pointerdown', event => {
       canvas.setPointerCapture(event.pointerId)
-      const place = under(event), touch = event.pointerType !== 'mouse', alone = held.size === 0
-      held.set(event.pointerId, { at: [event.clientX, event.clientY], touch })
-      // With a second finger, the tornado stops, and the two fingers move the view.
-      if (!alone) return scene.finger.ends()
-      if (place) scene.finger.starts(place.x, place.z)
-      // A double tap puts the view back.
-      if (touch && event.timeStamp - tapped.time < 320 && Math.hypot(event.clientX - tapped.x, event.clientY - tapped.y) < 40) backs()
-      if (touch) tapped = { time: event.timeStamp, x: event.clientX, y: event.clientY }
+      hold.downs({ id: event.pointerId, x: event.clientX, y: event.clientY, touch: event.pointerType !== 'mouse', time: event.timeStamp })
     }, { signal })
-    canvas.addEventListener('pointermove', event => {
-      const hold = held.get(event.pointerId)
-      if (!hold) return
-      if (held.size === 1) {
-        const place = under(event)
-        if (place) scene.finger.moves(place.x, place.z)
-        return
-      }
-      if (held.size !== 2) return
-      const [one, two] = [...held.values()]
-      const middle = () => [(one.at[0] + two.at[0]) / 2, (one.at[1] + two.at[1]) / 2]
-      const apart = () => Math.hypot(one.at[0] - two.at[0], one.at[1] - two.at[1])
-      const was = middle(), far = apart()
-      hold.at = [event.clientX, event.clientY]
-      const is = middle()
-      sets('turn', params.turn - (is[0] - was[0]) * 0.3)
-      sets('tilt', params.tilt + (is[1] - was[1]) * 0.25)
-      if (far > 20) sets('away', params.away * (far / Math.max(apart(), 20)))
-    }, { signal })
-    for (const end of ['pointerup', 'pointercancel']) {
-      canvas.addEventListener(end, event => {
-        held.delete(event.pointerId)
-        if (held.size === 0) scene.finger.ends()
-      }, { signal })
-    }
+    canvas.addEventListener('pointermove', event => hold.moves({ id: event.pointerId, x: event.clientX, y: event.clientY }), { signal })
+    for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, event => hold.ups({ id: event.pointerId }), { signal })
     canvas.addEventListener('wheel', event => {
       event.preventDefault()
-      // A pinch on a trackpad is a wheel with the control key. Two fingers that
-      // slide on it, or a wheel, turn and tilt the view.
-      if (event.ctrlKey) return sets('away', params.away * Math.exp(event.deltaY * 0.01))
-      sets('turn', params.turn + event.deltaX * 0.15)
-      sets('tilt', params.tilt - event.deltaY * 0.12)
+      hold.wheels({ dx: event.deltaX, dy: event.deltaY, control: event.ctrlKey })
     }, { passive: false, signal })
-    canvas.addEventListener('dblclick', backs, { signal })
+    canvas.addEventListener('dblclick', hold.backs, { signal })
   }
 
   // ── The picture ────────────────────────────────────────────────────────────
@@ -616,7 +503,7 @@ export const stage = async (canvas, params, options = {}) => {
   const frame = now => {
     if (!running) return
     // A hidden page gives no frame: its time stops, and goes on from here.
-    const step = Math.max(1e-3, (now - before) / 1000), passed = Math.min(0.1, step)
+    const step = Math.max(1e-3, (now - before) / 1000), passed = framed(step)
     before = now
     time += passed * 0.8
     // Added up, so that a change of speed makes no jump.
@@ -624,37 +511,28 @@ export const stage = async (canvas, params, options = {}) => {
     maskTime += passed * params.speed * params.maskSpeed
     drifted = (drifted + passed * params.drift) % 1
     shares()
-    scene.age += passed
+    const lives = scene.life
+    lives.ages(passed)
     skyAge += passed
     gift.passes(passed, scene.world.along, skyAge)
-    for (const hit of gift.takes()) heats(hit)
-    const young = scene.age < scene.wait + params.there
-    if (young) sized(scene)
-    if (!scene.stopped) {
-      const { caps, growth } = scene
-      try { scene.world.passes(passed * (young ? 1 : pace()), young ? i => growth(caps.of[i], own(scene, caps.of[i])) : null) } catch (error) { scene.stopped = true; console.error('the engine stopped', error) }
+    for (const hit of gift.takes()) lives.heats(hit)
+    const young = lives.young()
+    lives.moves(passed, pace())
+    if (!lives.stopped) {
       if (young) grows(scene)
       else scene.world.cubes.fills(scene.block.data)
-      scene.world.mushrooms.fills(caps.data, scene.stems)
+      scene.world.mushrooms.fills(scene.caps.data, scene.stems)
     }
     const clock = Math.floor(scene.world.time())
     // The frames in a second, to check the speed on a telephone.
     fps = fps * 0.95 + 0.05 / step
-    each({ time: clock, weight: scene.world.weight(), fps, there: !young && scene.at.length > 0 })
+    each({ time: clock, weight: scene.world.weight(), fps, there: lives.there() })
 
     const ratio = Math.min(2, devicePixelRatio), width = Math.round(canvas.clientWidth * ratio), height = Math.round(canvas.clientHeight * ratio)
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }
     const aspect = width / height, view = camera(scene.size, aspect, passed)
-    // The rain becomes weaker when the cubes are there, by the same part in each
-    // second, down to what stays. The floor dries with it, but more slowly.
-    const comes = Math.min(1, skyAge / 0.8)
-    const gone = Math.max(0, scene.age - scene.wait - params.there) / params.rainFade
-    // After the opening of a name, the rain becomes snow, slowly: some drops are
-    // flakes, then more, then all. On the empty floor, it rains.
-    const weather = sky()
-    const turns = scene.at.length > 0 ? Math.min(1, Math.max(0, (scene.age - scene.wait - params.snowAt) / params.snowTakes)) : 0
-    const cold = weather === 'snow' ? 1 : weather === 'rain' ? 0 : turns * turns * (3 - 2 * turns)
-    const pours = comes * (params.rainLast + (1 - params.rainLast) * Math.exp(-2.5 * gone))
+    // The floor dries with the rain, but more slowly.
+    const { cold, pours } = weather(params, { age: lives.age, wait: lives.wait, named: scene.at.length > 0, skyAge, sky: sky() })
     const damp = params.rain + params.snow > 0 ? Math.sqrt(pours) : 0
     const shine = Math.min(1, params.mirror + params.wet * damp)
 
@@ -834,7 +712,7 @@ export const stage = async (canvas, params, options = {}) => {
     /** The things of the name start to grow `after` seconds from now, if they
      * have not started yet. */
     starts: after => {
-      if (scene) scene.wait = Math.min(scene.wait, scene.age + after)
+      scene?.life.starts(after)
     },
     /** The scene now, for a test in the console. */
     scene: () => scene,
@@ -842,7 +720,7 @@ export const stage = async (canvas, params, options = {}) => {
     ends: () => {
       running = false
       listens.abort()
-      scene?.world.ends()
+      scene?.life.ends()
       gift.ends()
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     },

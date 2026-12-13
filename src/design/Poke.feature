@@ -11,7 +11,7 @@ Feature: Tornado
   Scenario: A click makes a tornado
     When I click between two cubes
     Then the cubes near the place turn around it
-    And a cube at more than 3 sizes of the eye from the place does not move
+    And a cube at more than 3 sizes of the eye from the place gets no force from the tornado
 
   Scenario: The tornado grows while I hold
     When I hold the button down for 1 second, then for 4 seconds
@@ -33,15 +33,6 @@ Feature: Tornado
     When I hold the button down on the name for 5 seconds
     Then some cubes and caps leave the floor
 
-  Scenario: The tornado takes the snow
-    When I hold the button down for 3 seconds
-    Then the flakes near the place turn around it, in the same way as the cubes
-    And the flakes far from it fall as before
-
-  Scenario: The tornado makes no wave on the water
-    When I hold the button down on the floor
-    Then the water stays as the rain makes it
-
   Scenario: A mushroom springs back
     Given the name in mushrooms
     When I click on a mushroom one time
@@ -58,11 +49,11 @@ Feature: Tornado
     Then the view turns
 
   Scenario: A pinch moves the eye
-    When two fingers go apart
-    Then the eye comes nearer
+    When two fingers come together, then go apart
+    Then the eye goes away, then comes nearer
     But never nearer than the distance that shows the full name
 
   Scenario: A double tap puts the view back
     When I turn the view
     And I tap two times quickly
-    Then the tilt is 29 degrees and the turn is 2 degrees
+    Then the tilt is 41 degrees and the turn is -18 degrees

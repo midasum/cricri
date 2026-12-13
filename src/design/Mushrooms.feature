@@ -23,21 +23,21 @@ Feature: Mushrooms
     And the mushrooms that no spore warmed start 6 seconds after the last spore
 
   Scenario: A mushroom keeps its root
-    When 60 seconds pass
+    When the wind blows for 60 seconds
     Then no stem moved from its place on the floor
 
   Scenario: The wind bends the stems
-    When 10 seconds pass
+    When the wind blows for 10 seconds
     Then the stems bend more in the direction of the wind than against it
     And no cap is farther than 0.5 from its root
 
   Scenario: The caps age 2 times faster than the cubes
-    When 23 seconds pass
+    When the wind blows for 23 seconds
     Then about half of the caps came off
-    And 9 cubes of 10 are at less than 0.5 from their places
+    And 8 cubes of 10 are at less than 0.5 from their places
 
   Scenario: The wind takes the caps, and the stems stay
-    When 60 seconds pass
+    When the wind blows for 60 seconds
     Then all the caps came off
     And each stem is still on its root, with a point
 

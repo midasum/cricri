@@ -68,7 +68,11 @@ Each cube grows on the floor, from a point to its full size, as a mushroom
 (Anna, 2026-12-12). It swells when the air moves at its place, and waits when
 it is calm. The field is made as the one of the wind, but slower, so close
 cubes grow together and the growth goes over the name in waves. All the cubes
-are there after 20 seconds (Anna, 2026-12-13).
+are there after 20 seconds (Anna, 2026-12-13). The start of each cube follows
+a slow field on the floor too (Anna, 2026-12-13): close cubes start together.
+The waves start at once, and the last one at 12 seconds. A cube grows in 3 to
+7 seconds. Refused: a start drawn at random for each cube alone. It was larger
+than the effect of the field, so no wave went over the name.
 
 Rain falls while they grow, on a wet floor that reflects more. Then the rain
 slowly becomes snow (Anna, 2026-12-13): from 8 seconds, some drops are flakes,
