@@ -7,6 +7,33 @@ import { half } from './world.js'
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 
+/** The way of the eye: `z` from the name to the eye, `x` to the right of the
+ * screen, `y` up, for the tilt and the turn of `params`. */
+const ways = params => {
+  const pitch = (params.tilt * Math.PI) / 180, yaw = (params.turn * Math.PI) / 180
+  const z = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)]
+  const x = [Math.cos(yaw), 0, -Math.sin(yaw)]
+  return { x, y: cross(z, x), z }
+}
+
+// `lens`: a small value is near and wide, a large one is far and orthogonal.
+// The name stays between the words: under `top`, over `foot`, inside `side`.
+const up = -0.06, top = 0.5, foot = -0.56, side = 0.92
+
+/** The distance of the eye that shows the whole name, between the words, on a
+ * screen of this `aspect`. */
+export const reach = (params, size, aspect) => {
+  const { x, y, z } = ways(params), f = params.lens
+  const corners = [-1, 1].flatMap(i => [-1, 1].map(k => [(size.wide / 2) * i, 0.5, (size.deep / 2) * k]))
+  const fits = far => corners.every(p => {
+    const deep = far - dot(p, z), h = (dot(p, y) * f) / deep + up
+    return deep > 1 && Math.abs((dot(p, x) * f) / aspect / deep) < side && h < top && h > foot
+  })
+  let near = 2, far = 8000
+  for (let i = 0; i < 30; i++) { const middle = (near + far) / 2; if (fits(middle)) far = middle; else near = middle }
+  return far
+}
+
 /** The eye looks at the middle of the name, from just far enough to see all of
  * it between the words. A pinch brings it nearer to another place of the name:
  * `camera.aim`, a place of the floor that the pointer moves. `params` is read
@@ -18,24 +45,16 @@ export const eye = params => {
    * around the name. `size` is the size of the name on the floor. `settled`
    * gives the view where the eye goes, and does not move it. */
   const camera = (size, aspect, passed = 0, settled = false) => {
-    const pitch = (params.tilt * Math.PI) / 180, yaw = (params.turn * Math.PI) / 180
-    // `lens`: a small value is near and wide, a large one is far and orthogonal.
-    const up = -0.06, f = params.lens, top = 0.5, foot = -0.56, side = 0.92
-    const z = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)]
-    const x = [Math.cos(yaw), 0, -Math.sin(yaw)], y = cross(z, x)
-    const corners = [-1, 1].flatMap(i => [-1, 1].map(k => [(size.wide / 2) * i, 0.5, (size.deep / 2) * k]))
-    const fits = far => corners.every(p => {
-      const deep = far - dot(p, z), h = (dot(p, y) * f) / deep + up
-      return deep > 1 && Math.abs((dot(p, x) * f) / aspect / deep) < side && h < top && h > foot
-    })
-    let near = 2, far = 8000
-    for (let i = 0; i < 30; i++) { const middle = (near + far) / 2; if (fits(middle)) far = middle; else near = middle }
+    const { x, y, z } = ways(params), f = params.lens
+    let far = reach(params, size, aspect)
     // The eye can go farther than the distance that shows the whole name, or
     // nearer, toward the aim.
     far *= params.away
-    // The aim stays on the name, so the name never leaves the screen.
-    aim[0] = Math.max(-size.wide / 2, Math.min(size.wide / 2, aim[0]))
-    aim[1] = Math.max(-size.deep / 2, Math.min(size.deep / 2, aim[1]))
+    // The aim stays on the name, so the name never leaves the screen; or as far
+    // as `camera.room`, where the name lights up on the floor.
+    const wide = Math.max(size.wide / 2, camera.room), deep = Math.max(size.deep / 2, camera.room)
+    aim[0] = Math.max(-wide, Math.min(wide, aim[0]))
+    aim[1] = Math.max(-deep, Math.min(deep, aim[1]))
     // It moves softly to a new distance and a new aim, as when the name comes.
     // `passed` is 0 when the frame only reads the view.
     let at = aim
@@ -54,6 +73,7 @@ export const eye = params => {
     return { eye, m, x, y, z, up, lens: [aspect / f, 1 / f] }
   }
   camera.aim = aim
+  camera.room = 0
   return camera
 }
 
@@ -81,16 +101,19 @@ export const shows = (view, [x, y, z]) => {
  * double tap puts the view back. `finger()` is the tornado of the name now,
  * `under(x, y, settled)` the place of the floor under a point of the screen,
  * and `aim` the place that the eye looks at. */
-export const pointer = ({ params, sets, resets, finger, under, aim }) => {
+export const pointer = ({ params, sets, resets, finger, under, aim, stops = () => {} }) => {
   const held = new Map()
   let tapped = { time: -1e9, x: 0, y: 0 }
+  // `stops()`: the hands move the view, so the eye stops on its way.
   const backs = () => {
-    ['turn', 'tilt', 'away'].forEach(resets)
+    stops()
+    ;['turn', 'tilt', 'away'].forEach(resets)
     aim.fill(0)
   }
   /** The eye goes to the distance `away`, and the place under the point [x, y]
    * stays under it. */
   const nears = (away, [x, y]) => {
+    stops()
     const before = under(x, y, true)
     sets('away', away)
     const after = under(x, y, true)
@@ -121,6 +144,7 @@ export const pointer = ({ params, sets, resets, finger, under, aim }) => {
       const [one, two] = [...held.values()]
       const middle = () => [(one.at[0] + two.at[0]) / 2, (one.at[1] + two.at[1]) / 2]
       const apart = () => Math.hypot(one.at[0] - two.at[0], one.at[1] - two.at[1])
+      stops()
       const was = middle(), far = apart()
       hold.at = [x, y]
       const is = middle()
@@ -136,6 +160,7 @@ export const pointer = ({ params, sets, resets, finger, under, aim }) => {
      * slide on it, or a wheel, turn and tilt the view. */
     wheels: ({ dx, dy, control, x, y }) => {
       if (control) return nears(params.away * Math.exp(dy * 0.01), [x, y])
+      stops()
       sets('turn', params.turn + dx * 0.15)
       sets('tilt', params.tilt - dy * 0.12)
     },

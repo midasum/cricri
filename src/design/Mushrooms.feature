@@ -45,6 +45,23 @@ Feature: Mushrooms
     Then no blade is at less than 0.8 from a mushroom
     And no blade is higher than its distance from a mushroom
 
+  Scenario: On a telephone, the eye comes near the mushrooms
+    Given a screen of 390 × 844 pixels
+    When 25 seconds pass after the opening
+    Then the eye is 2.5 times nearer than the distance that shows the full name
+
+  Scenario: On a telephone, the name comes on the floor
+    Given a screen of 390 × 844 pixels
+    When the mushrooms are there
+    Then the name is on the floor, in front of the mushrooms
+    And the name on the floor is on the screen
+
+  Scenario: On a computer, the eye stays at the full name
+    Given a screen of 1440 × 900 pixels
+    When 25 seconds pass after the opening
+    Then the eye shows the full name
+    And the name is not on the floor
+
   Scenario: Cubes and mushrooms are mixed
     Given the name "Patrick-Emmanuel" in cubes and mushrooms
     Then about half of the pixels are mushrooms, and the others are cubes

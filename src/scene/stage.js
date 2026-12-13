@@ -15,6 +15,7 @@ import { kindOf, souls as ownSouls } from './souls.js'
 import { limits, starts } from './values.js'
 import { makeWater } from './water.js'
 import { eye, pointer, under } from './view.js'
+import { floorName, lit, narrow, trip } from './near.js'
 import { waves } from './wind.js'
 import { half } from './world.js'
 
@@ -143,6 +144,11 @@ uniform vec4 uWave;
 uniform float uShine;
 // Where the spores touched the water: the place, the age and the color.
 uniform vec4 uFlashes[${flashesMost}];
+// The name on the floor, on a telephone: its middle and its size, its way
+// along the floor and its light. 0 light: no name.
+uniform vec4 uName;
+uniform vec3 uNameWay;
+uniform sampler2D uNameText;
 out vec4 color;
 ${tones}
 void main() {
@@ -170,6 +176,13 @@ void main() {
   float line = max(each.x, each.y) * exp(-far * .55) * step(rd.y, 0.);
   vec3 c = mix(dark * .75, vec3(.318, .145, .435), pool * uFloor * .6);
   c += vec3(.776, .357, .847) * line * uGrid.z * 1.6;
+  // The name, just under the water, as the lines: the waves bend it. It is read
+  // out of any branch: in a branch, the size of a pixel on the picture is not
+  // known, and its edges show.
+  vec2 local = bent - uName.xy, toward = vec2(-uNameWay.y, uNameWay.x);
+  vec2 inName = vec2(dot(local, uNameWay.xy) / uName.z + .5, dot(local, toward) / uName.w + .5);
+  float letters = texture(uNameText, inName).a;
+  if (uNameWay.z > 0. && rd.y < 0. && inName == clamp(inName, 0., 1.)) c += vec3(.212, .976, .965) * letters * uNameWay.z;
   // The cubes under the floor, through the waves. More of them from the side
   // than from above, as on real water.
   vec3 way = normalize(rd);
@@ -367,6 +380,29 @@ export const stage = async (canvas, params, options = {}) => {
   gl.bindTexture(gl.TEXTURE_2D, flatWater)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
 
+  // The name on the floor, on a telephone: a picture of the text, made again
+  // for each name. Its light is in the alpha. Gives its height over its width.
+  const nameText = gl.createTexture()
+  const writes = name => {
+    const g = document.createElement('canvas').getContext('2d')
+    const font = '700 120px "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace', pad = 48
+    g.font = font
+    g.canvas.width = Math.ceil(g.measureText(name).width) + pad * 2
+    g.canvas.height = 156 + pad * 2
+    g.font = font
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.shadowColor = '#ffffffb0'
+    g.shadowBlur = 28
+    g.fillStyle = '#fff'
+    g.fillText(name, g.canvas.width / 2, g.canvas.height / 2)
+    gl.bindTexture(gl.TEXTURE_2D, nameText)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, g.canvas)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value)
+    return g.canvas.height / g.canvas.width
+  }
+
   const below = (() => {
     const frame = gl.createFramebuffer(), depth = gl.createRenderbuffer()
     const it = { frame, texture: null, wide: 0, high: 0 }
@@ -426,7 +462,15 @@ export const stage = async (canvas, params, options = {}) => {
     const size = at.length > 0 ? { wide: Math.max(...xs) - Math.min(...xs) + 1, deep: Math.max(...zs) - Math.min(...zs) + 1 } : { wide: 12, deep: 6 }
     const block = group(pick(false).map(i => at[i]), pick(false)), caps = group(pick(true).map(i => at[i]), pick(true))
     const lives = life(b3, at, wild, seed, params, { after })
+    // On a telephone, the eye comes near, and the name comes on the floor.
+    const phone = at.length > 0 && canvas.clientHeight > 0 && narrow(canvas.clientWidth)
+    const named = phone ? floorName(at, params, canvas.clientWidth / canvas.clientHeight, writes(name)) : null
+    camera.room = named ? Math.hypot(...named.aim) : 0
     scene = {
+      named,
+      trip: named && trip(params, named),
+      // The time of the sky when all the things are there.
+      litAt: null,
       life: lives,
       world: lives.world,
       finger: lives.finger,
@@ -481,7 +525,7 @@ export const stage = async (canvas, params, options = {}) => {
   }
 
   // The cubes that grow do not feel the tornado yet.
-  const hold = pointer({ params, sets, resets, finger: () => scene.finger, under: onFloor, aim: camera.aim })
+  const hold = pointer({ params, sets, resets, finger: () => scene.finger, under: onFloor, aim: camera.aim, stops: () => scene?.trip?.stops() })
   if (hands) {
     canvas.addEventListener('pointerdown', event => {
       canvas.setPointerCapture(event.pointerId)
@@ -518,6 +562,9 @@ export const stage = async (canvas, params, options = {}) => {
     skyAge += passed
     gift.passes(passed, scene.world.along, skyAge)
     for (const hit of gift.takes()) lives.heats(hit)
+    // The trip of the eye starts with the first thing that grows.
+    if (scene.trip) scene.trip.passes(lives.age - Math.min(lives.wait, ...lives.born), sets, camera.aim)
+    if (scene.named && scene.litAt === null && lives.there()) scene.litAt = skyAge
     const young = lives.young()
     lives.moves(passed, pace())
     if (!lives.stopped) {
@@ -660,6 +707,12 @@ export const stage = async (canvas, params, options = {}) => {
     gl.activeTexture(gl.TEXTURE1)
     gl.bindTexture(gl.TEXTURE_2D, below.texture)
     gl.uniform1i(roomProgram.at('uBelow'), 1)
+    const named = scene.named, light = named && scene.litAt !== null ? lit(params, skyAge - scene.litAt) * params.nameLight : 0
+    if (named) gl.uniform4f(roomProgram.at('uName'), named.at[0], named.at[1], named.wide, named.deep)
+    gl.uniform3f(roomProgram.at('uNameWay'), named?.along[0] ?? 1, named?.along[1] ?? 0, light)
+    gl.activeTexture(gl.TEXTURE2)
+    gl.bindTexture(gl.TEXTURE_2D, nameText)
+    gl.uniform1i(roomProgram.at('uNameText'), 2)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 
     gl.enable(gl.BLEND)

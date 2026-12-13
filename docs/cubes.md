@@ -170,6 +170,16 @@ rain that becomes snow. The croquis keeps the cubes and the mix.
   the setup page at "/", never at "/text/" (Anna, 2026-12-13).
 - The setup page has the 3D background only at "/". A link at its bottom
   left removes the background ("/text/"), or shows it again ("/").
+- On a telephone (a screen narrower than 700 pixels), the cubes were 2 to 3
+  times smaller than on a computer (Anna, 2026-12-13). Thus, while the
+  mushrooms grow, the eye comes slowly 2.5 times nearer, in 25 seconds, slow
+  at the start and at the end. When all the mushrooms are there, the name
+  lights up on the floor in front of them, in cyan, just under the water, as
+  the lines of the floor, in 3 seconds. It takes the place of the name in
+  text at the bottom right. A pinch or a double tap stops the eye on its way.
+  A computer keeps the view of the full name. Refused: one word on each line,
+  the telephone sideways, and all of the screen for the name: each one gave
+  less than 30 % more.
 - The links of a draw are always at "/", never at "/text/": each person sees
   the 3D first, and chooses their own look.
 - The build makes "text/index.html" from "index.html", with the same social

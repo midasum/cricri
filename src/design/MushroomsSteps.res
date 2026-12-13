@@ -23,6 +23,81 @@ given2("the name {string} in mushrooms, with the seed {number}", async (
   // The clock of the wind: it starts when all the mushrooms are there.
   step("the wind blows for {number} seconds", (seconds: float) => life.contents->Engine.blows(seconds))
 
+  // ── On a telephone ──
+
+  // As the stage: on a narrow screen, the name on the floor and the trip of the
+  // eye. The text of the name is 0.3 times as high as it is wide.
+  let wide = ref(Engine.wide)
+  let tall = ref(Engine.tall)
+  step("a screen of {number} × {number} pixels", (w: float, h: float) => {
+    wide := w
+    tall := h
+  })
+  let named = () =>
+    Engine.narrow(wide.contents)
+      ? Some(Engine.floorName(life.contents.at, params, wide.contents /. tall.contents, 0.3))
+      : None
+  // The screen after the trip of the eye, at the age of the life now.
+  let travels = () => {
+    let name = named()
+    let screen = Engine.screen(
+      ~wide=wide.contents,
+      ~tall=tall.contents,
+      ~room=name->Option.mapOr(0., ({aim}) => Math.hypotMany(aim)),
+      life.contents,
+      params,
+    )
+    name->Option.forEach(name => {
+      let start = life.contents.born->Array.reduce(life.contents.wait, Math.min)
+      Engine.trip(params, name).passes(life.contents.age -. start, screen.sets, screen.aim)
+    })
+    screen
+  }
+  // The distance from the eye to the place that it looks at.
+  let distance = (screen: Engine.screen) => {
+    let {eye} = screen.view()
+    let aim = screen.aim
+    Math.hypotMany([
+      eye->Array.getUnsafe(0) -. aim->Array.getUnsafe(0),
+      eye->Array.getUnsafe(1),
+      eye->Array.getUnsafe(2) -. aim->Array.getUnsafe(1),
+    ])
+  }
+  let full = () =>
+    Engine.reach(params, Engine.sizeOf(life.contents.at), wide.contents /. tall.contents)
+
+  step("the mushrooms are there", () =>
+    while !life.contents.there() {
+      life.contents.passes(Engine.beat, 1.)
+    }
+  )
+  step("the eye is {number} times nearer than the distance that shows the full name", (
+    times: float,
+  ) => expect(full() /. distance(travels())).toBeCloseTo(times, ~digits=2))
+  step("the eye shows the full name", () =>
+    expect(distance(travels()) /. full()).toBeCloseTo(1., ~digits=3)
+  )
+  step("the name is not on the floor", () => expect(named()->Option.isNone).toBe(true))
+  step("the name is on the floor, in front of the mushrooms", () => {
+    let {at, toward, deep} = named()->Option.getOrThrow
+    let along = ((x, z)) => x *. toward->Array.getUnsafe(0) +. z *. toward->Array.getUnsafe(1)
+    let near = along((at->Array.getUnsafe(0), at->Array.getUnsafe(1))) -. deep /. 2.
+    life.contents.at->Array.forEach(place => expect(along(place)).toBeLessThan(near))
+  })
+  step("the name on the floor is on the screen", () => {
+    let {at, along, toward, wide, deep} = named()->Option.getOrThrow
+    let view = travels().view()
+    [(-1., -1.), (-1., 1.), (1., -1.), (1., 1.)]->Array.forEach(((i, k)) => {
+      let corner = n =>
+        at->Array.getUnsafe(n) +.
+        along->Array.getUnsafe(n) *. wide /. 2. *. i +.
+        toward->Array.getUnsafe(n) *. deep /. 2. *. k
+      let (h, v) = view->Engine.shows([corner(0), 0., corner(1)])->Nullable.toOption->Option.getOrThrow
+      expect(Math.abs(h)).toBeLessThan(1.)
+      expect(Math.abs(v)).toBeLessThan(1.)
+    })
+  })
+
   // ── The forms ──
 
   step("a mushroom has half of its size", () => {

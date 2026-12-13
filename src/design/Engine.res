@@ -273,6 +273,25 @@ type camera = (size, float, float, bool) => view
 @module("../scene/view.js") external eye: params => camera = "eye"
 /** The place of the floor that the eye looks at: [x, z]. */
 @get external aim: camera => array<float> = "aim"
+/** How far the aim can go from the middle, beyond the name. */
+@set external setRoom: (camera, float) => unit = "room"
+/** The distance of the eye that shows the full name, on a screen of an aspect. */
+@module("../scene/view.js") external reach: (params, size, float) => float = "reach"
+
+// On a telephone: the trip of the eye, and the name on the floor (near.js).
+type named = {
+  at: array<float>,
+  along: array<float>,
+  toward: array<float>,
+  wide: float,
+  deep: float,
+  aim: array<float>,
+}
+type trip = {on: unit => bool, stops: unit => unit, passes: (float, (string, float) => unit, array<float>) => unit}
+@module("../scene/near.js") external narrow: float => bool = "narrow"
+@module("../scene/near.js")
+external floorName: (array<(float, float)>, params, float, float) => named = "floorName"
+@module("../scene/near.js") external trip: (params, named) => trip = "trip"
 type spot = {x: float, z: float}
 @module("../scene/view.js")
 external under: (view, float, float, float) => Nullable.t<spot> = "under"
@@ -305,6 +324,8 @@ type hands = {
 let wide = 1000.
 let tall = 700.
 type screen = {
+  wide: float,
+  tall: float,
   view: unit => view,
   hands: pointer,
   sets: (string, float) => unit,
@@ -313,8 +334,9 @@ type screen = {
   /** The place of the floor under a pixel, where the eye goes. */
   floor: (float, float) => option<spot>,
 }
-let screen = (life: life, params: params) => {
+let screen = (~wide=wide, ~tall=tall, ~room=0., life: life, params: params) => {
   let camera = eye(params)
+  camera->setRoom(room)
   let size = sizeOf(life.at)
   // The eye moves softly to a new distance: 30 seconds let it get there.
   let view = (~settled=false) => camera(size, wide /. tall, 30., settled)
@@ -326,6 +348,8 @@ let screen = (life: life, params: params) => {
   let onFloor = (x, y, settled) =>
     under(view(~settled), x /. wide *. 2. -. 1., 1. -. y /. tall *. 2., params->value("turn"))
   {
+    wide,
+    tall,
     view: () => view(),
     sets,
     aim: camera->aim,
@@ -343,4 +367,7 @@ let screen = (life: life, params: params) => {
 
 /** Where a place of the floor is on the screen, in pixels. */
 let pixel = (screen: screen, at) =>
-  screen.view()->shows(at)->Nullable.toOption->Option.map(((h, v)) => ((h +. 1.) /. 2. *. wide, (1. -. v) /. 2. *. tall))
+  screen.view()
+  ->shows(at)
+  ->Nullable.toOption
+  ->Option.map(((h, v)) => ((h +. 1.) /. 2. *. screen.wide, (1. -. v) /. 2. *. screen.tall))
