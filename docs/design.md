@@ -5,14 +5,17 @@
 A group of people gives presents for an event. Each person gives one present
 to one other person, and only the giver knows to whom.
 
-The organizer writes the event, the amount and the names. The site makes the
+The organizer writes the event, the amount, its currency and the names. The site makes the
 draw and gives one link for each person. The person opens the link, clicks on
 a gift, and an animation shows the name and the amount.
 
 There is no account, no server and no saved data. The link holds all.
 
-Not in the first version: pairs that must not draw each other, another
-currency, sending the links by email.
+The pages are in 17 languages. A selector on the setup page changes the
+language, and the browser keeps the choice.
+
+Not in the first version: pairs that must not draw each other, sending the
+links by email.
 
 The screens are in the wireframes accepted on 2026-12-12; the animation is in
 [wireframes/reveal.svg](wireframes/reveal.svg).
@@ -71,8 +74,37 @@ others. This is true for each correct draw of 3.
 ### Services for what is outside
 
 `Dice` (the shuffle), `Seal` (the encryption), `Clipboard`, `Address` (the part
-after the `#`) and `Motion` (less motion) are given to the features. The tests
-give their own, but use the real `Seal`.
+after the `#`), `Motion` (less motion), `Texts` (the files of the languages)
+and `Store` (the kept language) are given to the features. The tests give
+their own, but use the real `Seal` and the real files.
+
+### One file for each language, loaded by Vite
+
+Decided by Anna on 2026-12-14 (notes 48 to 52). The texts are in
+`src/lang/<code>.json`. `import.meta.glob` makes each file a separate chunk,
+with a hash in its name: the browser downloads only the language of the page,
+and a cache never keeps an old copy. English is in the main bundle: it is the
+fallback for a missing text, or for a file that does not come in 3 seconds.
+The page shows when its texts are there: no English flash.
+
+The order of the browser's languages decides, after a kept choice. `no` and
+`nn` give Norwegian Bokmål, each `zh` gives Simplified Chinese, each `pt`
+gives Brazilian Portuguese. Arabic turns the page as a mirror (`dir="rtl"`):
+the stylesheet uses start and end, not left and right. The 3D scene does not
+turn.
+
+Refused: files in `public/lang/`, read with `fetch`. Their names have no
+hash, so a cache can keep an old copy.
+
+Costs: the translations other than English and French are not checked by a
+person who speaks the language.
+
+### The currency is a text of the organizer
+
+Decided by Anna on 2026-12-14 (note 51). The field is empty at the start and
+is optional. The gift holds it after the maximum, and the page shows it after
+the amount. A link made before the field has 5 values: it shows "CHF". The
+version byte stays 1.
 
 ### The animation is CSS, with no library
 
@@ -85,6 +117,6 @@ The gift is an SVG. CSS moves it, and the confetti are small elements. With
 2. **Draw and link**: `Draw.feature` and `Link.feature` pass.
 3. **Setup page**: `Setup.feature` and `Language.feature` pass.
 4. **Gift page**: `Gift.feature` passes, then the animation.
-5. **Check in a browser**: the full path, on a telephone size too, in the two
-   languages.
+5. **Check in a browser**: the full path, on a telephone size too, in
+   English, French, Japanese, Ukrainian, German (long words) and Arabic.
 6. **Publish**: Anna chooses the host and the address.

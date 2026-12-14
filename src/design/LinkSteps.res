@@ -8,32 +8,51 @@ let base64: string => string = %raw(`text =>
   btoa(String.fromCharCode(...new TextEncoder().encode(text))).replace(/=+$/, "").slice(0, -1)`)
 
 @module("@epure/vitest")
-external given4: (string, (given, string, int, int, array<array<string>>) => 'r) => unit = "Given"
+external given5: (string, (given, string, int, int, string, array<array<string>>) => 'r) => unit =
+  "Given"
 
-given4("the gifts of {string}, from {number} to {number} francs", (
+given5("the gifts of {string}, from {number} to {number} {string}", (
   {step},
   event,
   min,
   max,
+  currency,
   rows,
 ) => {
   let gifts = ref([])
   let links = ref([])
   let again = ref([])
 
-  let gives = (event, min, max, rows) =>
+  let gives = (event, min, max, currency, rows) =>
     gifts :=
       rows
       ->Rows.pairs
-      ->Array.map(({giver, receiver}): Link.gift => {event, giver, receiver, min, max})
-  gives(event, min, max, rows)
+      ->Array.map(({giver, receiver}): Link.gift => {event, giver, receiver, min, max, currency})
+  gives(event, min, max, currency, rows)
 
   let linkOf = (links, giver) =>
     links->Array.getUnsafe(
       gifts.contents->Array.findIndex((gift: Link.gift) => gift.giver == giver),
     )
 
-  step("the gifts of {string}, from {number} to {number} francs", gives)
+  step("the gifts of {string}, from {number} to {number} {string}", gives)
+
+  // The gift as the first links held it: 5 values, with no currency.
+  step("the gift of {string} is sealed as before the currency", async (giver: string) => {
+    let gift =
+      gifts.contents->Array.find((gift: Link.gift) => gift.giver == giver)->Option.getUnsafe
+    let text = JSON.stringify(
+      Array([
+        String(gift.event),
+        String(gift.giver),
+        String(gift.receiver),
+        Number(gift.min->Int.toFloat),
+        Number(gift.max->Int.toFloat),
+      ]),
+    )
+    let sealed = await seal.seals(Link.encoder()->Link.encode(text))
+    links := gifts.contents->Array.map((other: Link.gift) => other.giver == giver ? sealed : "")
+  })
 
   step("the gifts are sealed", async () => links := (await gifts.contents->Link.seals(~seal)))
 
@@ -44,8 +63,8 @@ given4("the gifts of {string}, from {number} to {number} francs", (
 
   step("the link of {string} opens on {string}", async (giver: string, expectation: string) => {
     let said = switch await links.contents->linkOf(giver)->Link.opens(~seal) {
-    | Some({event, giver, receiver, min, max}) =>
-      `${giver} gives to ${receiver}, ${event}, ${min->Int.toString} to ${max->Int.toString}`
+    | Some({event, giver, receiver, min, max, currency}) =>
+      `${giver} gives to ${receiver}, ${event}, ${min->Int.toString} to ${max->Int.toString} ${currency}`->String.trim
     | None => "does not open"
     }
     expect(said).toEqual(expectation)

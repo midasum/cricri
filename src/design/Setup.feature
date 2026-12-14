@@ -1,6 +1,6 @@
 Feature: Setup
 
-  The organizer gives an event, an amount and names. "Validate" makes the
+  The organizer gives an event, an amount, its currency and names. "Validate" makes the
   draw and gives one link for each person. A row of a list of names below
   is a field of the page.
 
@@ -11,6 +11,7 @@ Feature: Setup
     Then the event reads ""
     And the minimum reads "20"
     And the maximum reads "30"
+    And the currency reads ""
     And the lines are "_"
 
   # There is always one empty line at the end. It shows as "_".
@@ -107,6 +108,12 @@ Feature: Setup
     Then nothing is refused
 
   # ── The links ─────────────────────────────────────────────────────────
+
+  Scenario: The links hold the currency, with no space around it
+    Given a correct setup
+    And the currency is " € "
+    When I validate
+    Then the link of "Léa" holds the currency "€"
 
   Scenario: Each person has a link, in the order of the form
     Given a correct setup

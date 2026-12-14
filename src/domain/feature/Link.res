@@ -1,8 +1,12 @@
 // A link holds one gift, encrypted. All the gifts of a draw are filled to
 // the same length before the encryption: if not, a short link would tell of
-// a short name.
+// a short name. The currency came after the first links: a link with no
+// currency is in francs, "CHF".
 
-type gift = {event: string, giver: string, receiver: string, min: int, max: int}
+type gift = {event: string, giver: string, receiver: string, min: int, max: int, currency: string}
+
+/** The currency of the links made before the field. */
+let francs = "CHF"
 
 type encoder
 type decoder
@@ -20,13 +24,23 @@ let writes = (gift: gift): string =>
       String(gift.receiver),
       Number(gift.min->Int.toFloat),
       Number(gift.max->Int.toFloat),
+      String(gift.currency),
     ]),
   )
 
 let reads = (text: string): option<gift> =>
   switch JSON.parseOrThrow(text) {
+  | Array([
+      String(event),
+      String(giver),
+      String(receiver),
+      Number(min),
+      Number(max),
+      String(currency),
+    ]) =>
+    Some({event, giver, receiver, min: min->Float.toInt, max: max->Float.toInt, currency})
   | Array([String(event), String(giver), String(receiver), Number(min), Number(max)]) =>
-    Some({event, giver, receiver, min: min->Float.toInt, max: max->Float.toInt})
+    Some({event, giver, receiver, min: min->Float.toInt, max: max->Float.toInt, currency: francs})
   | _ => None
   | exception _ => None
   }

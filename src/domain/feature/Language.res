@@ -1,28 +1,86 @@
-// The two languages of the pages, and their texts.
+open Tilia
 
-type t = [#en | #fr]
+// The languages of the pages, and their texts. Each language has its texts in
+// a file, src/lang/<code>.json, downloaded when the page needs it. English is
+// always there: a text that a language does not have shows in English. The
+// language that I choose stays in the browser for the next visit. It is not
+// in the link: each person reads their own.
 
-/** The first language of the browser that is one of the two, or English. */
-let choose = (browser: array<string>): t =>
-  browser
-  ->Array.filterMap(tag =>
-    switch tag->String.toLowerCase->String.split("-")->Array.get(0) {
-    | Some("fr") => Some(#fr)
-    | Some("en") => Some(#en)
-    | _ => None
-    }
-  )
+type code = [
+  | #en
+  | #fr
+  | #de
+  | #it
+  | #es
+  | #pt
+  | #nl
+  | #sv
+  | #nb
+  | #pl
+  | #uk
+  | #ru
+  | #tr
+  | #ja
+  | #zh
+  | #ko
+  | #ar
+]
+
+/** The languages of the selector, each in its own name. Near languages stay
+ * together. */
+let names: array<(code, string)> = [
+  (#en, "English"),
+  (#fr, "Français"),
+  (#de, "Deutsch"),
+  (#it, "Italiano"),
+  (#es, "Español"),
+  (#pt, "Português"),
+  (#nl, "Nederlands"),
+  (#sv, "Svenska"),
+  (#nb, "Norsk"),
+  (#pl, "Polski"),
+  (#uk, "Українська"),
+  (#ru, "Русский"),
+  (#tr, "Türkçe"),
+  (#ja, "日本語"),
+  (#zh, "中文"),
+  (#ko, "한국어"),
+  (#ar, "العربية"),
+]
+
+/** The language of a tag ("fr-CH", "zh-Hant-TW"), when the site has it. The
+ * three tags of Norwegian give Bokmål. */
+let read = (tag: string): option<code> =>
+  switch tag->String.toLowerCase->String.split("-")->Array.get(0)->Option.getOr("") {
+  | "no" | "nn" => Some(#nb)
+  | first => names->Array.find(((code, _)) => (code :> string) == first)->Option.map(Pair.first)
+  }
+
+/** The kept choice, else the first language of the browser that the site
+ * has, else English. */
+let choose = (~kept: option<string>=?, browser: array<string>): code =>
+  kept
+  ->Option.mapOr([], kept => [kept])
+  ->Array.concat(browser)
+  ->Array.filterMap(read)
   ->Array.get(0)
   ->Option.getOr(#en)
+
+/** Arabic reads from right to left: the page turns as a mirror. */
+let direction = (code: code) => code == #ar ? "rtl" : "ltr"
+
+@module("../../lang/en.json") external english: dict<string> = "default"
 
 type key =
   | @as("setup.title") SetupTitle
   | @as("setup.event") SetupEvent
   | @as("setup.min") SetupMin
   | @as("setup.max") SetupMax
+  | @as("setup.currency") SetupCurrency
   | @as("setup.person") SetupPerson
   | @as("setup.remove") SetupRemove
   | @as("setup.submit") SetupSubmit
+  | @as("setup.language") SetupLanguage
   | @as("event-missing") EventMissing
   | @as("too-few") TooFew
   | @as("duplicate") Duplicate
@@ -53,75 +111,83 @@ type key =
   | @as("setup.deep") SetupDeep
   | @as("gift.broken") GiftBroken
 
-/** A text in English, then in French. */
-let both = (key: key): (string, string) =>
-  switch key {
-  | SetupTitle => ("Who gives to whom?", "Qui offre à qui ?")
-  | SetupEvent => ("Name of the event", "Nom de l'événement")
-  | SetupMin => ("Minimum, in francs", "Minimum, en francs")
-  | SetupMax => ("Maximum, in francs", "Maximum, en francs")
-  | SetupPerson => ("Person {n}", "Personne {n}")
-  | SetupRemove => ("Remove {name}", "Retirer {name}")
-  | SetupSubmit => ("Validate", "Valider")
-  | EventMissing => ("Give the event a name.", "Donne un nom à l'événement.")
-  | TooFew => ("The draw needs 3 people or more.", "Il faut au moins 3 personnes.")
-  | Duplicate => (
-      `"{name}" is in the list two times. Give each person a different name.`,
-      "« {name} » est deux fois dans la liste. Donne un nom différent à chaque personne.",
-    )
-  | MinOverMax => ("The minimum is more than the maximum.", "Le minimum dépasse le maximum.")
-  | NotANumber => ("Write the amount as a whole number.", "Écris le montant en nombre entier.")
-  | LinksTitle => ("{event}: the links are ready", "{event} : les liens sont prêts")
-  | LinksHelp => (
-      "Send each link to its person. Keep this page open until you finish: the site does not save the links.",
-      "Envoie à chaque personne son lien. Garde cette page ouverte jusqu'à la fin : le site n'enregistre pas les liens.",
-    )
-  | LinksCopy => ("Copy", "Copier")
-  | LinksCopied => ("Copied", "Copié")
-  | LinksAll => ("Copy all the links", "Copier tous les liens")
-  | LinksChange => ("Change the list", "Modifier la liste")
-  | LinksWarning => (
-      "A change makes a new draw. The links you sent still show the old one: send the new links to everybody.",
-      "Une modification refait le tirage. Les liens déjà envoyés montrent encore l'ancien : envoie les nouveaux à tout le monde.",
-    )
-  | LinksConfirm => ("Make a new draw", "Refaire le tirage")
-  | LinksCancel => ("Keep these links", "Garder ces liens")
-  | GiftHello => ("Yoo-hoo, {name}!", "Youhou, {name} !")
-  | GiftOpen => ("Open the gift", "Ouvrir le cadeau")
-  | GiftFor => ("For {event}, you give a present to", "Pour {event}, tu offres un cadeau à")
-  | GiftAmount => ("{min} to {max} francs", "De {min} à {max} francs")
-  | GiftExact => ("{min} francs", "{min} francs")
-  | GiftLimit => ("No more, no less", "Ni plus, ni moins")
-  | GiftSecret => ("Shh! Keep it secret.", "Chut ! Garde le secret.")
-  | GiftAgain => ("See it again", "Revoir")
-  | GiftFlat => ("See as text", "Voir en texte")
-  | GiftDeep => ("See in 3D", "Voir en 3D")
-  | GiftOwn => ("Make my own", "Créer le mien")
-  | GiftWhole => ("Full screen", "Plein écran")
-  | SetupFlat => ("Remove background", "Enlever le fond")
-  | SetupDeep => ("Show background", "Afficher le fond")
-  | GiftBroken => (
-      "Oh no! This gift does not open. Ask the organizer for your link again.",
-      "Oh non ! Ce cadeau ne s'ouvre pas. Redemande ton lien à la personne qui organise.",
-    )
-  }
+type t = {
+  /** The language of the page. */
+  mutable code: code,
+  /** Its texts. */
+  mutable texts: dict<string>,
+  /** The texts of the first language are there, or did not come. */
+  mutable ready: bool,
+  /** Downloads the texts of the first language. */
+  starts: unit => promise<unit>,
+  /** Keeps the choice, downloads its texts, then shows them. Until they are
+   * there, the page keeps its texts. */
+  chooses: code => promise<unit>,
+}
+
+let make = (~browser: array<string>, ~store: Store.t, ~texts: Texts.t): t => {
+  let loads = (code: code) =>
+    code == #en ? Promise.resolve(Some(english)) : texts.loads((code :> string))
+  // The last language asked wins over a slower one asked before.
+  let asked = ref(0)
+  carve(({derived}) => {
+    let shows = (self: t, code: code) =>
+      async () => {
+        asked := asked.contents + 1
+        let mine = asked.contents
+        switch await loads(code) {
+        | Some(found) if mine == asked.contents =>
+          batch(() => {
+            self.texts = found
+            self.code = code
+          })
+        | _ => ()
+        }
+      }
+    {
+      code: #en,
+      texts: english,
+      ready: false,
+      starts: derived((self: t) =>
+        async () => {
+          await shows(self, choose(~kept=?store.reads(), browser))()
+          self.ready = true
+        }
+      ),
+      chooses: derived((self: t) =>
+        (code: code) => {
+          store.keeps((code :> string))
+          shows(self, code)()
+        }
+      ),
+    }
+  })
+}
 
 /** French keeps its signs on the line of their word. */
 let binds = text =>
-  [
-    (" ?", " ?"),
-    (" !", " !"),
-    (" :", " :"),
-    (" »", " »"),
-    ("« ", "« "),
-  ]->Array.reduce(text, (text, (from, to)) => text->String.replaceAll(from, to))
+  [(" ?", " ?"), (" !", " !"), (" :", " :"), (" »", " »"), ("« ", "« ")]->Array.reduce(text, (
+    text,
+    (from, to),
+  ) => text->String.replaceAll(from, to))
 
-/** A text in the language, with a value in place of each `{name}`. */
+/** A text in the language, with a value in place of each `{name}`. An empty
+ * value at the end leaves no space. */
 let say = (language: t, key: key, ~values: array<(string, string)>=[]): string => {
-  let (en, fr) = both(key)
-  let text = language == #fr ? fr->binds : en
+  let name = (key :> string)
+  let text = switch language.texts->Dict.get(name) {
+  | Some(text) => text
+  | None => english->Dict.get(name)->Option.getOr(name)
+  }
+  let text = language.code == #fr ? text->binds : text
   // split and join: a "$" in a value is only a "$".
-  values->Array.reduce(text, (text, (name, value)) =>
-    text->String.split(`{${name}}`)->Array.join(value)
-  )
+  values
+  ->Array.reduce(text, (text, (name, value)) => text->String.split(`{${name}}`)->Array.join(value))
+  ->String.trim
+}
+
+/** The amount of a gift, with its currency after it. */
+let amount = (language: t, ~min: int, ~max: int, ~currency: string): string => {
+  let values = [("min", min->Int.toString), ("max", max->Int.toString), ("currency", currency)]
+  language->say(min == max ? GiftExact : GiftAmount, ~values)
 }

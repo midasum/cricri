@@ -28,8 +28,6 @@ let make = leaf((~page: Page.t, ~gift: Link.gift, ~language: Language.t) => {
   | Opening => "opening"
   | Open => "open"
   }
-  let min = gift.min->Int.toString
-  let max = gift.max->Int.toString
 
   // A click anywhere opens the closed gift.
   <main
@@ -66,9 +64,9 @@ let make = leaf((~page: Page.t, ~gift: Link.gift, ~language: Language.t) => {
           </p>
           <p className="gift__amount">
             <strong>
-              {gift.min == gift.max
-                ? say(GiftExact, [("min", min)])
-                : say(GiftAmount, [("min", min), ("max", max)])}
+              {React.string(
+                language->Language.amount(~min=gift.min, ~max=gift.max, ~currency=gift.currency),
+              )}
             </strong>
             <span> {say(GiftLimit, [])} </span>
           </p>

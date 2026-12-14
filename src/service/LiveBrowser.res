@@ -43,3 +43,13 @@ let address = (): Address.t => {base: base(), hash, follows}
 let languages: unit => array<
   string,
 > = %raw(`() => [...(navigator.languages ?? [navigator.language])]`)
+
+// The chosen language stays in the browser. A browser that refuses to keep it
+// (a private window) only forgets it.
+let reads: unit => option<string> = %raw(`() => {
+  try { return localStorage.getItem("cricri.language") ?? undefined } catch { return undefined }
+}`)
+let keeps: string => unit = %raw(`code => {
+  try { localStorage.setItem("cricri.language", code) } catch {}
+}`)
+let store: Store.t = {reads, keeps}

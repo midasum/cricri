@@ -47,7 +47,7 @@ Feature: Mushrooms
 
   Scenario: On a telephone, the eye comes near the mushrooms
     Given a screen of 390 × 844 pixels
-    When 25 seconds pass after the opening
+    When 18 seconds pass after the opening
     Then the eye is 2.5 times nearer than the distance that shows the full name
 
   Scenario: On a telephone, the name comes on the floor

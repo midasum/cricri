@@ -14,7 +14,7 @@ let seal = LiveSeal.make()
 /** The page of a gift, opened, in a browser that can draw in 3D. */
 let page = async (~calm=false, ~deep=true, giver, receiver) => {
   let page = Page.make(~seal, ~motion={calm: () => calm}, ~depth={can: () => deep})
-  let links = await Link.seals([{event: "Christmas 2026", giver, receiver, min: 20, max: 30}], ~seal)
+  let links = await Link.seals([{event: "Christmas 2026", giver, receiver, min: 20, max: 30, currency: "CHF"}], ~seal)
   await page.reads(links->Array.getUnsafe(0))
   page
 }

@@ -7,7 +7,7 @@ let seal = LiveSeal.make()
 
 let sealed = async (giver, receiver) => {
   let links = await Link.seals(
-    [{event: "Christmas 2026", giver, receiver, min: 20, max: 30}],
+    [{event: "Christmas 2026", giver, receiver, min: 20, max: 30, currency: "CHF"}],
     ~seal,
   )
   links->Array.getUnsafe(0)

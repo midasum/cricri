@@ -5,9 +5,10 @@ open EpureVitest
 
 let builds = ({step}, ~event="", ~names=?) => {
   let copied = ref("")
+  let seal = LiveSeal.make()
   let setup = Setup.make(
     ~dice=LiveDice.make(),
-    ~seal=LiveSeal.make(),
+    ~seal,
     ~clipboard={
       copies: text => {
         copied := text
@@ -39,6 +40,19 @@ let builds = ({step}, ~event="", ~names=?) => {
   step("the event reads {string}", (event: string) => expect(setup.event).toEqual(event))
   step("the minimum is {string}", (min: string) => setup.min = min)
   step("the maximum is {string}", (max: string) => setup.max = max)
+  step("the currency is {string}", (currency: string) => setup.currency = currency)
+  step("the currency reads {string}", (currency: string) =>
+    expect(setup.currency).toEqual(currency)
+  )
+  step("the link of {string} holds the currency {string}", async (
+    name: string,
+    currency: string,
+  ) => {
+    let url = linkOf(name).url
+    let hash = url->String.slice(~start=url->String.indexOf("#") + 1)
+    let gift = await hash->Link.opens(~seal)
+    expect(gift->Option.map(gift => gift.currency)).toEqual(Some(currency))
+  })
   step("the minimum reads {string}", (min: string) => expect(setup.min).toEqual(min))
   step("the maximum reads {string}", (max: string) => expect(setup.max).toEqual(max))
   step("the names", (rows: array<array<string>>) => writes(rows->Rows.firsts))

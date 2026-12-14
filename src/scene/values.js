@@ -123,7 +123,7 @@ export const groups = {
   ],
   Telephone: [
     ['nearAway', 'the eye comes near to', 0.2, 1, 0.01, 0.4],
-    ['nearTime', 'in seconds', 1, 60, 1, 25],
+    ['nearTime', 'in seconds', 1, 60, 1, 18],
     ['nearAim', 'aims at the name on the floor', 0, 1.5, 0.01, 0.75],
     ['nameWide', 'name on the floor: width', 0.2, 1, 0.01, 0.8],
     ['nameGap', 'name on the floor: gap', 0, 6, 0.1, 0.8],

@@ -172,8 +172,9 @@ rain that becomes snow. The croquis keeps the cubes and the mix.
   left removes the background ("/text/"), or shows it again ("/").
 - On a telephone (a screen narrower than 700 pixels), the cubes were 2 to 3
   times smaller than on a computer (Anna, 2026-12-13). Thus, while the
-  mushrooms grow, the eye comes slowly 2.5 times nearer, in 25 seconds, slow
-  at the start and at the end. When all the mushrooms are there, the name
+  mushrooms grow, the eye comes slowly 2.5 times nearer, in 18 seconds (25
+  until Anna asked for a little faster, 2026-12-14), slow at the start and
+  at the end. When all the mushrooms are there, the name
   lights up on the floor in front of them, in cyan, just under the water, as
   the lines of the floor, in 3 seconds. It takes the place of the name in
   text at the bottom right. A pinch or a double tap stops the eye on its way.

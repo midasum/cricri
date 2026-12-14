@@ -1,8 +1,8 @@
 open Tilia
 
-// The organizer's page: an event, an amount and names, then one link for
-// each person. The fields are checked when I validate, and from then at each
-// change, so that a correction removes its refusal.
+// The organizer's page: an event, an amount and its currency, and names,
+// then one link for each person. The fields are checked when I validate, and
+// from then at each change, so that a correction removes its refusal.
 
 type person = {id: int, mutable name: string}
 
@@ -19,6 +19,8 @@ type t = {
   mutable event: string,
   mutable min: string,
   mutable max: string,
+  /** Any text, or nothing: "CHF", "€", "francs". */
+  mutable currency: string,
   /** A line for each, and always one empty line at the end. */
   mutable people: array<person>,
   /** I validated one time: the refusals show. */
@@ -102,6 +104,7 @@ let make = (~dice: Dice.t, ~seal: Seal.t, ~clipboard: Clipboard.t, ~base: string
     event: "",
     min: "20",
     max: "30",
+    currency: "",
     people: people([]),
     tried: false,
     busy: false,
@@ -143,10 +146,13 @@ let make = (~dice: Dice.t, ~seal: Seal.t, ~clipboard: Clipboard.t, ~base: string
         | (None, None, None, Some(min), Some(max)) if !self.busy => {
             self.busy = true
             let event = self.event->String.trim
+            let currency = self.currency->String.trim
             let gifts =
               names
               ->Draw.make(~dice)
-              ->Array.map(({giver, receiver}): Link.gift => {event, giver, receiver, min, max})
+              ->Array.map(
+                ({giver, receiver}): Link.gift => {event, giver, receiver, min, max, currency},
+              )
             // In the order of the form: the order of the circle tells the draw.
             let gifts =
               names->Array.filterMap(name => gifts->Array.find(gift => gift.giver == name))

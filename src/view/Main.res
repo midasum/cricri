@@ -1,6 +1,10 @@
 // The entry: the services of the browser, then the page the address asks for.
 
-let language = Language.choose(LiveBrowser.languages())
+let language = Language.make(
+  ~browser=LiveBrowser.languages(),
+  ~store=LiveBrowser.store,
+  ~texts=LiveTexts.texts,
+)
 let address = LiveBrowser.address()
 let seal = LiveSeal.make()
 
@@ -18,17 +22,30 @@ let setup = Setup.make(
   ~base=address.base,
 )
 
-let speaks: (string, string) => unit = %raw(`(language, title) => {
-  document.documentElement.lang = language
+// The document follows the language: its code, its direction and the title.
+let speaks: (string, string, string) => unit = %raw(`(code, direction, title) => {
+  document.documentElement.lang = code
+  document.documentElement.dir = direction
   document.title = title
 }`)
-speaks((language :> string), language->Language.say(SetupTitle))
+Tilia.observe(() =>
+  speaks(
+    (language.code :> string),
+    language.code->Language.direction,
+    language->Language.say(SetupTitle),
+  )
+)->ignore
 
 address.follows(hash => page.reads(hash)->ignore)
 page.reads(address.hash())->ignore
 
-switch ReactDOM.querySelector("#root") {
-| Some(root) =>
-  ReactDOM.Client.createRoot(root)->ReactDOM.Client.Root.render(<PageView page setup language />)
-| None => ()
-}
+// The page shows when the texts of its language are there.
+language.starts()
+->Promise.thenResolve(() =>
+  switch ReactDOM.querySelector("#root") {
+  | Some(root) =>
+    ReactDOM.Client.createRoot(root)->ReactDOM.Client.Root.render(<PageView page setup language />)
+  | None => ()
+  }
+)
+->ignore

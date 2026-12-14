@@ -14,7 +14,7 @@ let selects: ReactEvent.Focus.t => unit = %raw(`event => event.currentTarget.sel
 
 module Refusal = {
   @react.component
-  let make = (~id: string, ~refusal: option<Setup.refusal>, ~language: Language.t) => {
+  let make = leaf((~id: string, ~refusal: option<Setup.refusal>, ~language: Language.t) => {
     let say = (key, values) => language->Language.say(key, ~values)
     switch refusal {
     | None => React.null
@@ -31,7 +31,7 @@ module Refusal = {
         )}
       </p>
     }
-  }
+  })
 }
 
 module Form = {
@@ -79,6 +79,14 @@ module Form = {
             ariaInvalid={setup.amountRefusal == None ? #"false" : #"true"}
             ariaDescribedby="amount-refusal"
             onChange={event => setup.max = event->typed}
+          />
+        </label>
+        <label className="field">
+          <span> {React.string(say(SetupCurrency, []))} </span>
+          <input
+            value={setup.currency}
+            autoComplete="off"
+            onChange={event => setup.currency = event->typed}
           />
         </label>
       </div>
@@ -184,6 +192,30 @@ module Links = {
   })
 }
 
+// The language of the page, at the top: each language in its own name. A
+// choice stays in the browser.
+module Choice = {
+  @react.component
+  let make = leaf((~language: Language.t) =>
+    <nav className="setup__top">
+      <select
+        className="setup__language"
+        value={(language.code :> string)}
+        ariaLabel={language->Language.say(SetupLanguage)}
+        onChange={event =>
+          event->typed->Language.read->Option.forEach(code => language.chooses(code)->ignore)}
+      >
+        {Language.names
+        ->Array.map(((code, name)) => {
+          let code = (code :> string)
+          <option key=code value=code lang=code> {React.string(name)} </option>
+        })
+        ->React.array}
+      </select>
+    </nav>
+  )
+}
+
 // Behind the form, when the browser can draw it and the address does not ask
 // for the text ("/text/"): the rain on the floor, and the grass. A link at the
 // bottom left removes it, or shows it again: the page loads again at the
@@ -199,6 +231,7 @@ let make = leaf((
   let shown = deep && look == Deep
   <main className={shown ? "setup setup--deep" : "setup"}>
     {shown ? <Stage /> : React.null}
+    <Choice language />
     {setup.links->Array.length == 0 ? <Form setup language /> : <Links setup language />}
     {deep
       ? <nav className="setup__corner">
