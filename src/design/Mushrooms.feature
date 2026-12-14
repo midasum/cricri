@@ -56,11 +56,23 @@ Feature: Mushrooms
     Then the name is on the floor, in front of the mushrooms
     And the name on the floor is on the screen
 
-  Scenario: On a computer, the eye stays at the full name
+  Scenario: On a computer, the eye frames the mushrooms and the name on the floor
     Given a screen of 1440 × 900 pixels
     When 25 seconds pass after the opening
-    Then the eye shows the full name
-    And the name is not on the floor
+    Then the eye is between 0.9 and 1.6 times the distance that shows the full name
+    And the full name is on the screen
+    And the name is on the floor, in front of the mushrooms
+    And the name on the floor is on the screen
+
+  Scenario: On a smaller computer, the mushrooms and the name on the floor fit
+    Given a screen of 1024 × 768 pixels
+    When 25 seconds pass after the opening
+    Then the full name is on the screen
+    And the name on the floor is on the screen
+
+  Scenario: The name lights up before the last mushrooms
+    Given a screen of 1440 × 900 pixels
+    Then the name lights up 4 seconds before all the mushrooms are there
 
   Scenario: Cubes and mushrooms are mixed
     Given the name "Patrick-Emmanuel" in cubes and mushrooms

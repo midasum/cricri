@@ -373,11 +373,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .gift--deep .gift__amount { bottom: max(156px, calc(env(safe-area-inset-bottom) + 140px)); }
   .gift__name--deep { bottom: max(224px, calc(env(safe-area-inset-bottom) + 208px)); max-width: calc(100% - 40px); }
 }
-/* On a telephone, the name lights up on the floor of the scene (near.js): the
-   text stays only for a screen reader. 700 pixels, as in near.js. */
-@media (max-width: 699.98px) {
-  .gift__name--deep { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
-}
+/* The name lights up on the floor of the scene, in the water (near.js): the
+   text stays only for a screen reader. */
+.gift__name--deep { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
 
 /* A telephone held sideways: the words beside the box. */
 @media (max-height: 520px) and (min-width: 560px) {

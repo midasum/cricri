@@ -15,7 +15,7 @@ import { kindOf, souls as ownSouls } from './souls.js'
 import { limits, starts } from './values.js'
 import { makeWater } from './water.js'
 import { eye, pointer, under } from './view.js'
-import { floorName, lit, narrow, trip } from './near.js'
+import { floorName, lights, lit, narrow, trip } from './near.js'
 import { waves } from './wind.js'
 import { half } from './world.js'
 
@@ -144,7 +144,7 @@ uniform vec4 uWave;
 uniform float uShine;
 // Where the spores touched the water: the place, the age and the color.
 uniform vec4 uFlashes[${flashesMost}];
-// The name on the floor, on a telephone: its middle and its size, its way
+// The name on the floor: its middle and its size, its way
 // along the floor and its light. 0 light: no name.
 uniform vec4 uName;
 uniform vec3 uNameWay;
@@ -380,7 +380,7 @@ export const stage = async (canvas, params, options = {}) => {
   gl.bindTexture(gl.TEXTURE_2D, flatWater)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
 
-  // The name on the floor, on a telephone: a picture of the text, made again
+  // The name on the floor: a picture of the text, made again
   // for each name. Its light is in the alpha. Gives its height over its width.
   const nameText = gl.createTexture()
   const writes = name => {
@@ -462,9 +462,10 @@ export const stage = async (canvas, params, options = {}) => {
     const size = at.length > 0 ? { wide: Math.max(...xs) - Math.min(...xs) + 1, deep: Math.max(...zs) - Math.min(...zs) + 1 } : { wide: 12, deep: 6 }
     const block = group(pick(false).map(i => at[i]), pick(false)), caps = group(pick(true).map(i => at[i]), pick(true))
     const lives = life(b3, at, wild, seed, params, { after })
-    // On a telephone, the eye comes near, and the name comes on the floor.
-    const phone = at.length > 0 && canvas.clientHeight > 0 && narrow(canvas.clientWidth)
-    const named = phone ? floorName(at, params, canvas.clientWidth / canvas.clientHeight, writes(name)) : null
+    // The name comes on the floor, and the eye moves to show it: nearer on a
+    // telephone, a little back on a computer.
+    const shown = at.length > 0 && canvas.clientHeight > 0
+    const named = shown ? floorName(at, params, canvas.clientWidth / canvas.clientHeight, writes(name), narrow(canvas.clientWidth)) : null
     camera.room = named ? Math.hypot(...named.aim) : 0
     scene = {
       named,
@@ -564,7 +565,7 @@ export const stage = async (canvas, params, options = {}) => {
     for (const hit of gift.takes()) lives.heats(hit)
     // The trip of the eye starts with the first thing that grows.
     if (scene.trip) scene.trip.passes(lives.age - Math.min(lives.wait, ...lives.born), sets, camera.aim)
-    if (scene.named && scene.litAt === null && lives.there()) scene.litAt = skyAge
+    if (scene.named && scene.litAt === null && lights(lives, params)) scene.litAt = skyAge
     const young = lives.young()
     lives.moves(passed, pace())
     if (!lives.stopped) {

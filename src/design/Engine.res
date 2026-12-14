@@ -278,19 +278,21 @@ type camera = (size, float, float, bool) => view
 /** The distance of the eye that shows the full name, on a screen of an aspect. */
 @module("../scene/view.js") external reach: (params, size, float) => float = "reach"
 
-// On a telephone: the trip of the eye, and the name on the floor (near.js).
+// The name on the floor, and on a telephone the trip of the eye (near.js).
 type named = {
   at: array<float>,
   along: array<float>,
   toward: array<float>,
   wide: float,
   deep: float,
+  away: float,
   aim: array<float>,
 }
 type trip = {on: unit => bool, stops: unit => unit, passes: (float, (string, float) => unit, array<float>) => unit}
 @module("../scene/near.js") external narrow: float => bool = "narrow"
 @module("../scene/near.js")
-external floorName: (array<(float, float)>, params, float, float) => named = "floorName"
+external floorName: (array<(float, float)>, params, float, float, bool) => named = "floorName"
+@module("../scene/near.js") external lights: ('life, params) => bool = "lights"
 @module("../scene/near.js") external trip: (params, named) => trip = "trip"
 type spot = {x: float, z: float}
 @module("../scene/view.js")

@@ -20,12 +20,12 @@ const ways = params => {
 // The name stays between the words: under `top`, over `foot`, inside `side`.
 const up = -0.06, top = 0.5, foot = -0.56, side = 0.92
 
-/** The distance of the eye that shows the whole name, between the words, on a
- * screen of this `aspect`. */
-export const reach = (params, size, aspect) => {
+/** The distance of the eye that shows all the `points`, between the words, on a
+ * screen of this `aspect`. The points are around the place that the eye looks
+ * at. */
+export const sees = (params, points, aspect) => {
   const { x, y, z } = ways(params), f = params.lens
-  const corners = [-1, 1].flatMap(i => [-1, 1].map(k => [(size.wide / 2) * i, 0.5, (size.deep / 2) * k]))
-  const fits = far => corners.every(p => {
+  const fits = far => points.every(p => {
     const deep = far - dot(p, z), h = (dot(p, y) * f) / deep + up
     return deep > 1 && Math.abs((dot(p, x) * f) / aspect / deep) < side && h < top && h > foot
   })
@@ -33,6 +33,11 @@ export const reach = (params, size, aspect) => {
   for (let i = 0; i < 30; i++) { const middle = (near + far) / 2; if (fits(middle)) far = middle; else near = middle }
   return far
 }
+
+/** The distance of the eye that shows the whole name, between the words, on a
+ * screen of this `aspect`. */
+export const reach = (params, size, aspect) =>
+  sees(params, [-1, 1].flatMap(i => [-1, 1].map(k => [(size.wide / 2) * i, 0.5, (size.deep / 2) * k])), aspect)
 
 /** The eye looks at the middle of the name, from just far enough to see all of
  * it between the words. A pinch brings it nearer to another place of the name:

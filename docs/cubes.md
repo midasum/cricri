@@ -174,13 +174,21 @@ rain that becomes snow. The croquis keeps the cubes and the mix.
   times smaller than on a computer (Anna, 2026-12-13). Thus, while the
   mushrooms grow, the eye comes slowly 2.5 times nearer, in 18 seconds (25
   until Anna asked for a little faster, 2026-12-14), slow at the start and
-  at the end. When all the mushrooms are there, the name
-  lights up on the floor in front of them, in cyan, just under the water, as
-  the lines of the floor, in 3 seconds. It takes the place of the name in
-  text at the bottom right. A pinch or a double tap stops the eye on its way.
-  A computer keeps the view of the full name. Refused: one word on each line,
-  the telephone sideways, and all of the screen for the name: each one gave
-  less than 30 % more.
+  at the end. 4 seconds before all the mushrooms are there (Anna,
+  2026-12-14), the name lights up on the floor in front of them, in cyan,
+  just under the water, as the lines of the floor, in 3 seconds. It takes the
+  place of the name in text at the bottom right. A pinch or a double tap
+  stops the eye on its way. Refused: one word on each line, the telephone
+  sideways, and all of the screen for the name: each one gave less than 30 %
+  more.
+- On a computer too, the name lights up in the water (Anna, 2026-12-14, note
+  53). It is 40 % of the width of the screen. In the view of the full name,
+  only about 20 % of the screen height is left under the mushrooms. So while
+  they grow, the eye looks a little lower, and moves to the distance that
+  shows the mushrooms and the name on the floor together. It is about the
+  same distance (0.94 times at 1440 × 900): the lower aim gives the room.
+  Refused: a small name with no move of the eye (it fits only at about 15 %
+  of the width), and the name behind the mushrooms (they hide its letters).
 - The links of a draw are always at "/", never at "/text/": each person sees
   the 3D first, and chooses their own look.
 - The build makes "text/index.html" from "index.html", with the same social
@@ -356,10 +364,10 @@ line is deformed at its sides.
 
 ### The name in text, when the cubes are there
 
-When all the cubes and mushrooms are there, the name comes as text too, at
-the bottom right of the screen (Anna, 2026-12-13). On a telephone, it is above
-the price. It comes slowly, in 2.5 seconds. A person who
-cannot read the cubes still knows to whom they give.
+When all the cubes and mushrooms are there, the name comes as text too, for a
+screen reader (Anna, 2026-12-13). Since 2026-12-14, the name in the water
+takes its place on the screen, on a telephone and on a computer. A person
+who cannot read the cubes still knows to whom they give.
 
 ### The present version stays, as the second way
 

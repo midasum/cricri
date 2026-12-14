@@ -2,9 +2,9 @@ open TiliaReact
 
 // The page of the person who gives: a closed gift, then the name that comes
 // out of it. The name is in the page only when the gift is open. In the 3D
-// look, the name grows on the floor in mushrooms, and comes as text at the
-// bottom right when they are there. A button at the bottom left gives the
-// other look.
+// look, the name grows on the floor in mushrooms, then lights up in the water
+// in front of them. Its text is there for a screen reader. A button at the
+// bottom left gives the other look.
 
 external style: dict<string> => JsxDOM.style = "%identity"
 

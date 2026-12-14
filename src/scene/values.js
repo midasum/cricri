@@ -121,11 +121,14 @@ export const groups = {
     ['stormEnds', 'seconds to calm down', 0.1, 20, 0.1, 6],
     ['stormSnow', 'takes the snow', 0, 3, 0.05, 1],
   ],
-  Telephone: [
+  'Name on the floor': [
     ['nearAway', 'the eye comes near to', 0.2, 1, 0.01, 0.4],
     ['nearTime', 'in seconds', 1, 60, 1, 18],
     ['nearAim', 'aims at the name on the floor', 0, 1.5, 0.01, 0.75],
     ['nameWide', 'name on the floor: width', 0.2, 1, 0.01, 0.8],
+    ['nameWideFar', 'width on a computer', 0.1, 1, 0.01, 0.4],
+    ['nameGapFar', 'gap on a computer', 0, 6, 0.1, 0.8],
+    ['nameEarly', 'lights up before all are there (s)', 0, 10, 0.5, 4],
     ['nameGap', 'name on the floor: gap', 0, 6, 0.1, 0.8],
     ['nameLight', 'name on the floor: light', 0, 2, 0.01, 0.9],
     ['nameLights', 'lights up in seconds', 0.2, 10, 0.1, 3],

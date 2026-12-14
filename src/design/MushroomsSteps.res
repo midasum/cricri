@@ -25,32 +25,29 @@ given2("the name {string} in mushrooms, with the seed {number}", async (
 
   // ── On a telephone ──
 
-  // As the stage: on a narrow screen, the name on the floor and the trip of the
-  // eye. The text of the name is 0.3 times as high as it is wide.
+  // As the stage: the name on the floor, and on a narrow screen the trip of
+  // the eye. The text of the name is 0.3 times as high as it is wide.
   let wide = ref(Engine.wide)
   let tall = ref(Engine.tall)
   step("a screen of {number} × {number} pixels", (w: float, h: float) => {
     wide := w
     tall := h
   })
+  let phone = () => Engine.narrow(wide.contents)
   let named = () =>
-    Engine.narrow(wide.contents)
-      ? Some(Engine.floorName(life.contents.at, params, wide.contents /. tall.contents, 0.3))
-      : None
+    Engine.floorName(life.contents.at, params, wide.contents /. tall.contents, 0.3, phone())
   // The screen after the trip of the eye, at the age of the life now.
   let travels = () => {
     let name = named()
     let screen = Engine.screen(
       ~wide=wide.contents,
       ~tall=tall.contents,
-      ~room=name->Option.mapOr(0., ({aim}) => Math.hypotMany(aim)),
+      ~room=Math.hypotMany(name.aim),
       life.contents,
       params,
     )
-    name->Option.forEach(name => {
-      let start = life.contents.born->Array.reduce(life.contents.wait, Math.min)
-      Engine.trip(params, name).passes(life.contents.age -. start, screen.sets, screen.aim)
-    })
+    let start = life.contents.born->Array.reduce(life.contents.wait, Math.min)
+    Engine.trip(params, name).passes(life.contents.age -. start, screen.sets, screen.aim)
     screen
   }
   // The distance from the eye to the place that it looks at.
@@ -74,18 +71,47 @@ given2("the name {string} in mushrooms, with the seed {number}", async (
   step("the eye is {number} times nearer than the distance that shows the full name", (
     times: float,
   ) => expect(full() /. distance(travels())).toBeCloseTo(times, ~digits=2))
-  step("the eye shows the full name", () =>
-    expect(distance(travels()) /. full()).toBeCloseTo(1., ~digits=3)
-  )
-  step("the name is not on the floor", () => expect(named()->Option.isNone).toBe(true))
+  step("the eye is between {number} and {number} times the distance that shows the full name", (
+    least: float,
+    most: float,
+  ) => {
+    let times = distance(travels()) /. full()
+    expect(times).toBeGreaterThan(least)
+    expect(times).toBeLessThan(most)
+  })
+  step("the full name is on the screen", () => {
+    let size = Engine.sizeOf(life.contents.at)
+    let view = travels().view()
+    [(-1., -1.), (-1., 1.), (1., -1.), (1., 1.)]->Array.forEach(((i, k)) => {
+      let (h, v) =
+        view
+        ->Engine.shows([size.wide /. 2. *. i, 0.5, size.deep /. 2. *. k])
+        ->Nullable.toOption
+        ->Option.getOrThrow
+      expect(Math.abs(h)).toBeLessThan(1.)
+      expect(Math.abs(v)).toBeLessThan(1.)
+    })
+  })
+  step("the name lights up {number} seconds before all the mushrooms are there", (
+    seconds: float,
+  ) => {
+    while !Engine.lights(life.contents, params) {
+      life.contents.passes(Engine.beat, 1.)
+    }
+    let lit = life.contents.age
+    while !life.contents.there() {
+      life.contents.passes(Engine.beat, 1.)
+    }
+    expect(life.contents.age -. lit).toBeCloseTo(seconds, ~digits=1)
+  })
   step("the name is on the floor, in front of the mushrooms", () => {
-    let {at, toward, deep} = named()->Option.getOrThrow
+    let {at, toward, deep} = named()
     let along = ((x, z)) => x *. toward->Array.getUnsafe(0) +. z *. toward->Array.getUnsafe(1)
     let near = along((at->Array.getUnsafe(0), at->Array.getUnsafe(1))) -. deep /. 2.
     life.contents.at->Array.forEach(place => expect(along(place)).toBeLessThan(near))
   })
   step("the name on the floor is on the screen", () => {
-    let {at, along, toward, wide, deep} = named()->Option.getOrThrow
+    let {at, along, toward, wide, deep} = named()
     let view = travels().view()
     [(-1., -1.), (-1., 1.), (1., -1.), (1., 1.)]->Array.forEach(((i, k)) => {
       let corner = n =>
